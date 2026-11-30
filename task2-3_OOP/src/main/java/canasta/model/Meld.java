@@ -1,10 +1,7 @@
 
 package canasta.model;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Представляет комбинацию карт одного достоинства в игре Канаста.
@@ -131,5 +128,27 @@ public class Meld {
         if (uniqueCards.size() != cards.size()) {
             throw new IllegalArgumentException("Meld cannot contain duplicate cards");
         }
+    }
+
+    /**
+     * Создаёт новую комбинацию, содержащую все карты текущей комбинации
+     * и дополнительно указанную карту.
+     * Для случая, когда верхнюю карту сброса добавляют к уже существующей комбинации.
+     *
+     * Исходная комбинация не изменяется.
+     *
+     * @param card карта, которую необходимо добавить
+     * @return новая комбинация с добавленной картой
+     * @throws IllegalArgumentException если карта некорректна
+     */
+    public Meld withAddedCard(Card card) {
+        if (card == null) {
+            throw new IllegalArgumentException("Card cannot be null");
+        }
+
+        List<Card> updatedCards = new ArrayList<>(cards);
+        updatedCards.add(card);
+
+        return new Meld(rank, updatedCards);
     }
 }

@@ -1,6 +1,7 @@
 package canasta.model;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Представляет команду игроков (2 игрока в команде) в игре Канаста.
@@ -28,9 +29,10 @@ public class Team {
         if (players.size() != 2) {
             throw new IllegalArgumentException("Team must have exactly two players");
         }
-        if (players.contains(null)) {
+        if (players.stream().anyMatch(player -> player == null)) {
             throw new IllegalArgumentException("Player cannot be null");
         }
+
         if (players.get(0).equals(players.get(1))) {
             throw new IllegalArgumentException("Team cannot contain the same player twice");
         }
@@ -65,6 +67,25 @@ public class Team {
      */
     public int getScore() {
         return score;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+
+        Team team = (Team) obj;
+        return id == team.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(id);
     }
 
 }

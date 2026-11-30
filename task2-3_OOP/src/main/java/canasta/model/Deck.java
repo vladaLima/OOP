@@ -1,3 +1,4 @@
+
 package canasta.model;
 
 import java.util.*;
@@ -25,7 +26,26 @@ public class Deck {
     }
 
     /**
-     * Создаем все карты двух стандартных колод (по 52шт. в каждой) + 4 джокера (по 2 в каждой колоде)
+     * Создаёт колоду с заранее заданным порядком карт.
+     * Используется для подготовки воспроизводимых игровых ситуаций.
+     *
+     * @param cards список карт в колоде
+     * @throws IllegalArgumentException если список равен null
+     */
+    public Deck(List<Card> cards) {
+        if (cards == null) {
+            throw new IllegalArgumentException("cards cannot be null");
+        }
+
+        this.cards = new ArrayList<>(cards);
+
+        if (this.cards.contains(null)) {
+            throw new IllegalArgumentException("cards cannot contain null");
+        }
+    }
+
+    /**
+     * Создаем все карты двух стандартных колод (по 52 шт. в каждой) + 4 джокера (по 2 в каждой колоде).
      */
     private void createCards() {
         int id = 0;

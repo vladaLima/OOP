@@ -82,4 +82,23 @@ public class TeamTest {
         assertEquals(player2, team.getPlayers().get(1));
     }
 
+    @Test
+    @DisplayName("Команды с одинаковыми ID считаются равными")
+    void shouldEqualsTeamsWithSameId() {
+        Team firstTeam = new Team(1, List.of(new Player(1, "Анна"), new Player(2, "Иван")));
+        Team secondTeam = new Team(1, List.of(new Player(3, "Мария"), new Player(4, "Пётр")));
+
+        assertEquals(firstTeam, secondTeam);
+    }
+
+    @Test
+    @DisplayName("Команды с разными ID считаются разными")
+    void shouldNotEqualsTeamsWithDifferentId() {
+        List<Player> players = List.of(new Player(1, "Анна"), new Player(2, "Иван"));
+        Team firstTeam = new Team(1, players);
+        Team secondTeam = new Team(2, players);
+
+        assertNotEquals(firstTeam, secondTeam);
+    }
+
 }
