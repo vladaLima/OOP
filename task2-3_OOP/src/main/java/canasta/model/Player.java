@@ -57,6 +57,20 @@ public class Player {
     }
 
     /**
+     * Возвращает карты игрока, отсортированные по достоинству, масти и идентификатору карты.
+     *
+     * Для сортировки используется CardComparator
+     * Исходный список карт игрока при этом не изменяется.
+     *
+     * @return новый список карт, отсортированный по заданным критериям
+     */
+    public List<Card> getSortedHand() {
+        List<Card> sortedCards = new ArrayList<>(hand);
+        sortedCards.sort(new CardComparator());
+        return sortedCards;
+    }
+
+    /**
      * Добавляет карту в руку игрока.
      *
      * @param card карта для добавления

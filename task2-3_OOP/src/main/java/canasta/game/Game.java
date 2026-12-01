@@ -31,7 +31,7 @@ public class Game {
     private final Random random;
 
     private final int targetScore;
-    private final Map<Team, Integer> teamScores;
+    private final ScoreBoard <Team> scoreBoard;
 
     private Round currentRound;
 
@@ -118,11 +118,7 @@ public class Game {
         this.random = random;
         this.targetScore = targetScore;
 
-        this.teamScores = new HashMap<>();
-
-        for (Team team : teams) {
-            teamScores.put(team, 0);
-        }
+        this.scoreBoard = new ScoreBoard<>(teams);
 
         this.currentRound = null;
         this.currentRoundResultsApplied = false;
@@ -160,7 +156,7 @@ public class Game {
             throw new IllegalStateException("The game has already finished");
         }
 
-        currentRound = new Round(players, teams, teamScores, random);
+        currentRound = new Round(players, teams, scoreBoard.getScores(), random);
 
         currentRoundResultsApplied = false;
         currentRound.start();
@@ -197,10 +193,8 @@ public class Game {
         Map<Team, Integer> roundResults = currentRound.getRoundResults();
 
         for (Team team : teams) {
-            int currentScore = teamScores.get(team);
             int roundScore = roundResults.get(team);
-
-            teamScores.put(team, currentScore + roundScore);
+            scoreBoard.addPoints(team, roundScore);
         }
 
         currentRoundResultsApplied = true;
@@ -253,7 +247,7 @@ public class Game {
             applyCurrentRoundResults();
         }
 
-        return Map.copyOf(teamScores);
+        return scoreBoard.getScores();
     }
 
     /**
@@ -277,7 +271,7 @@ public class Game {
         }
 
         for (Team team : teams) {
-            if (teamScores.get(team) >= targetScore) {
+            if (scoreBoard.getScore(team) >= targetScore) {
                 winningTeam = team;
                 return true;
             }
