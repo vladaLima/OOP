@@ -16,6 +16,7 @@ public enum EventType {
     DISCARD_PILE_TAKEN,
     CARD_DISCARDED,
     TURN_ENDED,
+    TURN_PASSED,
 
     // Комбинации
     MELD_CREATED,

@@ -1,10 +1,13 @@
 
 package canasta.game;
 
+import canasta.event.EventLog;
+import canasta.event.EventType;
+import canasta.event.GameEvent;
 import canasta.model.Player;
 import canasta.model.Team;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -36,6 +39,12 @@ public class Game {
     private Round currentRound;
 
     private boolean currentRoundResultsApplied;
+
+    private final EventLog eventLog;
+
+    private int roundNumber;
+
+    private boolean currentRoundEventsApplied;
 
     /**
      * Создаёт новую партию с заданными игроками, командами, енератором случайных чисел
@@ -122,6 +131,11 @@ public class Game {
 
         this.currentRound = null;
         this.currentRoundResultsApplied = false;
+
+        this.eventLog = new EventLog();
+        this.roundNumber = 0;
+
+        this.currentRoundEventsApplied = false;
     }
 
     /**
@@ -156,9 +170,12 @@ public class Game {
             throw new IllegalStateException("The game has already finished");
         }
 
+        roundNumber++;
         currentRound = new Round(players, teams, scoreBoard.getScores(), random);
+        currentRound.setRoundNumber(roundNumber);
 
         currentRoundResultsApplied = false;
+        currentRoundEventsApplied = false;
         currentRound.start();
     }
 
@@ -198,6 +215,39 @@ public class Game {
         }
 
         currentRoundResultsApplied = true;
+        applyCurrentRoundEvents();
+    }
+
+    /**
+     * Переносит события завершённого раунда в общий журнал партии.
+     * Каждое событие добавляется только один раз.
+     */
+    private void applyCurrentRoundEvents() {
+        if (currentRound == null || currentRoundEventsApplied) {
+            return;
+        }
+
+        for (GameEvent event : currentRound.getEvents()) {
+            eventLog.add(event);
+        }
+
+        currentRoundEventsApplied = true;
+    }
+
+    /**
+     * Возвращает все события партии в порядке их возникновения.
+     * События текущего раунда также включаются, даже если раунд ещё не завершён.
+     *
+     * @return неизменяемый список событий всей партии
+     */
+    public List<GameEvent> getEvents() {
+        List<GameEvent> allEvents = new ArrayList<>(eventLog.getEvents());
+
+        if (currentRound != null && !currentRoundEventsApplied) {
+            allEvents.addAll(currentRound.getEvents());
+        }
+
+        return List.copyOf(allEvents);
     }
 
     /**
@@ -273,6 +323,17 @@ public class Game {
         for (Team team : teams) {
             if (scoreBoard.getScore(team) >= targetScore) {
                 winningTeam = team;
+                eventLog.add(new GameEvent(
+                        EventType.GAME_FINISHED,
+                        roundNumber,
+                        0,
+                        null,
+                        team.getId(),
+                        List.of(),
+                        null,
+                        scoreBoard.getScore(team),
+                        "Партия завершена: команда достигла целевого количества очков"
+                ));
                 return true;
             }
         }

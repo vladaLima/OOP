@@ -1,5 +1,8 @@
 package canasta.game;
 
+import canasta.event.EventLog;
+import canasta.event.EventType;
+import canasta.event.GameEvent;
 import canasta.model.*;
 
 import java.util.*;
@@ -23,6 +26,10 @@ public class Round {
     private final Map<Team, Integer> teamScoresAtStart;
 
     private final Set<Team> teamsWithInitialMeld;
+
+    private final EventLog eventLog;
+    private int roundNumber = 1;
+    private int turnNumber;
 
     private int consecutivePasses;
 
@@ -93,6 +100,8 @@ public class Round {
 
         this.deck = deck;
         this.discardPile = discardPile;
+        this.turnNumber = 0;
+        this.eventLog = new EventLog();
         this.melds = new HashMap<>();
 
         for (Team team : teams) {
@@ -119,6 +128,48 @@ public class Round {
         this.status = RoundStatus.NOT_STARTED;
     }
 
+
+    /**
+     * Устанавливает номер раунда в партии.
+     *
+     * @param roundNumber номер раунда
+     */
+    void setRoundNumber(int roundNumber) {
+        if (roundNumber <= 0) {
+            throw new IllegalArgumentException("Round number must be positive");
+        }
+        this.roundNumber = roundNumber;
+    }
+
+
+    /**
+     * Возвращает события текущего раунда в порядке их возникновения.
+     *
+     * @return неизменяемый список событий
+     */
+    public List<GameEvent> getEvents() {
+        return eventLog.getEvents();
+    }
+
+    /**
+     * Записывает событие текущего раунда.
+     */
+    private void recordEvent(EventType type, Player player, Team team, List<Card> cards, Rank rank, Integer points, String description) {
+        List<Integer> cardIds = cards == null ? List.of() : cards.stream().map(Card::getId).toList();
+
+        eventLog.add(new GameEvent(
+                type,
+                roundNumber,
+                turnNumber,
+                player == null ? null : player.getId(),
+                team == null ? null : team.getId(),
+                cardIds,
+                rank,
+                points,
+                description
+        ));
+    }
+
     /**
      * Создаёт перемешанную колоду для обычного раунда.
      */
@@ -142,11 +193,14 @@ public class Round {
             throw new IllegalStateException("Round has already been started");
         }
 
+        status = RoundStatus.IN_PROGRESS;
+        recordEvent(EventType.ROUND_STARTED, null, null, null, null, null, "Раунд начался");
+
         dealCards();
         prepareDiscardPile();
 
         currentPlayerIndex = 0;
-        status = RoundStatus.IN_PROGRESS;
+        recordEvent(EventType.TURN_STARTED, getCurrentPlayer(), findTeamOfPlayer(getCurrentPlayer()), null, null, null, "Начался первый ход");
     }
 
     /**
@@ -171,10 +225,12 @@ public class Round {
 
         while (card.isRedThree()) {
             redThrees.get(player).add(card);
+            recordEvent(EventType.RED_THREE_SET_ASIDE, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Красная тройка отложена при раздаче");
             card = deck.drawCard();
         }
 
         player.addCard(card);
+        recordEvent(EventType.CARD_DEALT, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Карта выдана игроку");
     }
 
     /**
@@ -199,6 +255,7 @@ public class Round {
             Card card = deck.drawCard();
 
             if (card.isRedThree()) {
+                recordEvent(EventType.RED_THREE_SET_ASIDE, null, null, List.of(card), card.getRank(), null, "Красная тройка отложена при подготовке сброса");
                 continue;
             }
 
@@ -221,6 +278,8 @@ public class Round {
         if (shouldFreeze) {
             discardPile.freeze();
         }
+
+        recordEvent(EventType.DISCARD_PILE_PREPARED, null, null, discardPile.getCards(), null, null, "Начальная стопка сброса подготовлена");
     }
 
     /**
@@ -318,12 +377,17 @@ public class Round {
 
             consecutivePasses++;
             hasDrawnThisTurn = false;
+            recordEvent(EventType.TURN_PASSED, player, findTeamOfPlayer(player), null, null, null, "Игрок пропустил ход: прикуп пуст и стопку сброса взять нельзя");
 
             if (consecutivePasses == players.size()) {
                 finishRound(null);
                 status = RoundStatus.DEAD_HAND;
+                recordEvent(EventType.DEAD_HAND, null, null, null, null, null, "Раунд завершён из-за четырёх последовательных пропусков");
             } else {
+                recordEvent(EventType.TURN_ENDED, player, findTeamOfPlayer(player), null, null, null, "Ход пропущен");
                 nextTurn();
+                turnNumber++;
+                recordEvent(EventType.TURN_STARTED, getCurrentPlayer(), findTeamOfPlayer(getCurrentPlayer()), null, null, null, "Начался ход игрока");
             }
 
             return;
@@ -334,6 +398,7 @@ public class Round {
 
         while (card.isRedThree()) {
             redThrees.get(player).add(card);
+            recordEvent(EventType.RED_THREE_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок вытянул красную тройку");
 
             if (deck.isEmpty()) {
                 hasDrawnThisTurn = true;
@@ -344,6 +409,7 @@ public class Round {
         }
 
         player.addCard(card);
+        recordEvent(EventType.CARD_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок взял карту из прикупа");
         hasDrawnThisTurn = true;
     }
 
@@ -548,6 +614,13 @@ public class Round {
             player.addCard(card);
         }
 
+        recordEvent(EventType.DISCARD_PILE_TAKEN, player, team, takenCards, meldRank, null, "Игрок забрал стопку сброса");
+        if (useExistingMeld) {
+            recordEvent(EventType.CARDS_ADDED_TO_MELD, player, team, List.of(topCard), meldRank, null, "Верхняя карта сброса добавлена в существующую комбинацию");
+        } else {
+            recordEvent(EventType.MELD_CREATED, player, team, newMeld.getCards(), meldRank, null, "Создана комбинация с верхней картой сброса");
+        }
+
         hasDrawnThisTurn = true;
         consecutivePasses = 0;
     }
@@ -596,13 +669,18 @@ public class Round {
 
         player.removeCard(card);
         discardPile.addCard(card);
+        recordEvent(EventType.CARD_DISCARDED, player, team, List.of(card), card.getRank(), null, "Игрок сбросил карту");
 
         hasDrawnThisTurn = false;
 
         if (player.isHandEmpty()) {
+            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
             finishRound(team);
         } else {
+            recordEvent(EventType.TURN_ENDED, player, team, null, null, null, "Ход игрока завершён");
             nextTurn();
+            turnNumber++;
+            recordEvent(EventType.TURN_STARTED, getCurrentPlayer(), findTeamOfPlayer(getCurrentPlayer()), null, null, null, "Начался ход игрока");
         }
     }
 
@@ -754,7 +832,12 @@ public class Round {
         melds.get(team).addAll(newMelds);
         teamsWithInitialMeld.add(team);
 
+        for (Meld meld : newMelds) {
+            recordEvent(EventType.MELD_CREATED, player, team, meld.getCards(), meld.getRank(), null, "Игрок создал комбинацию");
+        }
+
         if (player.isHandEmpty()) {
+            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
             finishRound(team);
         }
     }
@@ -831,7 +914,10 @@ public class Round {
             player.removeCard(card);
         }
 
+        recordEvent(EventType.CARDS_ADDED_TO_MELD, player, team, cardsToAdd, updatedMeld.getRank(), null, "Игрок добавил карты в существующую комбинацию");
+
         if (player.isHandEmpty()) {
+            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
             finishRound(team);
         }
     }
@@ -1016,9 +1102,11 @@ public class Round {
         for (Team team : teams) {
             int points = calculateRoundPoints(team, winningTeam);
             roundResults.put(team, points);
+            recordEvent(EventType.ROUND_SCORED, null, team, null, null, points, "Команда получила очки за раунд");
         }
 
         status = RoundStatus.FINISHED;
+        recordEvent(EventType.ROUND_FINISHED, null, winningTeam, null, null, null, "Раунд завершён");
     }
 
 
