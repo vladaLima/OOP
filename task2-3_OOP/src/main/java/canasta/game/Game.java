@@ -1,0 +1,313 @@
+
+package canasta.game;
+
+import canasta.model.Player;
+import canasta.model.Team;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Представляет полную партию в Канасту, состоящую из нескольких раундов.
+ *
+ * В отличие от класса Round, который отвечает за механику одного раунда,
+ * класс Game управляет всей партией: создаёт раунды, хранит суммарные очки
+ * команд и определяет победителя партии.
+ *
+ * Для начала нового раунда используется один и тот же генератор случайных
+ * чисел. Благодаря этому при одинаковом начальном seed и одинаковых действиях
+ * игроков последовательность перемешивания колод будет воспроизводимой.
+ */
+public class Game {
+    private static final int DEFAULT_TARGET_SCORE = 5000;
+
+    private final List<Player> players;
+    private final List<Team> teams;
+
+    private Team winningTeam;
+
+    private final Random random;
+
+    private final int targetScore;
+    private final Map<Team, Integer> teamScores;
+
+    private Round currentRound;
+
+    private boolean currentRoundResultsApplied;
+
+    /**
+     * Создаёт новую партию с заданными игроками, командами, енератором случайных чисел
+     * и заданным по дефолту количеством очков, которые надо набрать.
+     *
+     * Для победы в партии команда должна набрать не менее DEFAULT_TARGET_SCORE очков.
+     *
+     * @param players четыре игрока в порядке: Север, Восток, Юг, Запад
+     * @param teams две команды: первая — Север и Юг, вторая — Восток и Запад
+     * @param random генератор случайных чисел для создания колод
+     * @throws IllegalArgumentException если параметры равны null,
+     * количество игроков или команд неверное,
+     * игроки или команды повторяются,
+     * состав команд не соответствует
+     * расположению игроков за столом
+     */
+    public Game(List<Player> players, List<Team> teams, Random random) {
+        this(players, teams, random, DEFAULT_TARGET_SCORE);
+    }
+
+    /**
+     * Создаёт новую партию с заданными игроками, командами, генератором
+     * случайных чисел и заданным вручную количеством очков, которые надо набрать.
+     *
+     * Начальный счёт каждой команды равен нулю. Первый раунд автоматически
+     * не запускается: для этого необходимо вызвать startNextRound()
+     *
+     * @param players четыре игрока в порядке: Север, Восток, Юг, Запад
+     * @param teams две команды: первая — Север и Юг, вторая — Восток и Запад
+     * @param random генератор случайных чисел для создания колод
+     * @param targetScore количество очков, необходимое для победы
+     * @throws IllegalArgumentException если параметры равны null,
+     * количество игроков или команд неверное,
+     * игроки или команды повторяются,
+     * состав команд некорректен
+     * или targetScore не положительный
+     */
+    public Game(List<Player> players, List<Team> teams, Random random, int targetScore) {
+        if (players == null || players.size() != 4) {
+            throw new IllegalArgumentException("A game must have exactly four players");
+        }
+
+        if (teams == null || teams.size() != 2) {
+            throw new IllegalArgumentException("A game must have exactly two teams");
+        }
+
+        if (random == null) {
+            throw new IllegalArgumentException("Random cannot be null");
+        }
+
+        if (targetScore <= 0) {
+            throw new IllegalArgumentException("Target score must be positive");
+        }
+
+        if (players.stream().anyMatch(player -> player == null)) {
+            throw new IllegalArgumentException("Players cannot contain null");
+        }
+
+        if (players.stream().distinct().count() != 4) {
+            throw new IllegalArgumentException("Players must be unique");
+        }
+
+        if (teams.stream().anyMatch(team -> team == null)) {
+            throw new IllegalArgumentException("Teams cannot contain null");
+        }
+
+        if (teams.get(0).equals(teams.get(1))) {
+            throw new IllegalArgumentException("Teams must be different");
+        }
+
+        boolean firstTeamIsCorrect = teams.get(0).getPlayers().contains(players.get(0)) && teams.get(0).getPlayers().contains(players.get(2));
+        boolean secondTeamIsCorrect = teams.get(1).getPlayers().contains(players.get(1)) && teams.get(1).getPlayers().contains(players.get(3));
+
+        if (!firstTeamIsCorrect || !secondTeamIsCorrect) {
+            throw new IllegalArgumentException("Players must be seated in the correct teams");
+        }
+
+        this.players = List.copyOf(players);
+        this.teams = List.copyOf(teams);
+        this.random = random;
+        this.targetScore = targetScore;
+
+        this.teamScores = new HashMap<>();
+
+        for (Team team : teams) {
+            teamScores.put(team, 0);
+        }
+
+        this.currentRound = null;
+        this.currentRoundResultsApplied = false;
+    }
+
+    /**
+     * Запускает следующий раунд партии.
+     *
+     * Если предыдущий раунд уже завершён, его результаты сначала
+     * добавляются к общему счёту команд. Затем создаётся новый объект Round
+     * с актуальными суммарными очками и запускается его раздача.
+     *
+     * Для всех раундов используется один и тот же генератор random.
+     * Поэтому случайные числа не начинают генерироваться заново с одного
+     * и того же seed при каждом раунде. Это обеспечивает разные раздачи карт в раундах,
+     * т.к. у каждого раунда при разных seed карты будут по-разному мешаться.
+     * А при одном и том же seed раунды будут воспроизводимы, карты будут перемешиваться одинаково,
+     * следовательно и партии будут воспроизводимы.
+     *
+     * @throws IllegalStateException если предыдущий раунд ещё продолжается
+     * или партия уже завершена
+     */
+    public void startNextRound() {
+        if (currentRound != null) {
+            RoundStatus status = currentRound.getStatus();
+
+            if (status == RoundStatus.NOT_STARTED || status == RoundStatus.IN_PROGRESS) {
+                throw new IllegalStateException("The current round has not finished");
+            }
+
+            applyCurrentRoundResults();
+        }
+
+        if (isFinished()) {
+            throw new IllegalStateException("The game has already finished");
+        }
+
+        currentRound = new Round(players, teams, teamScores, random);
+
+        currentRoundResultsApplied = false;
+        currentRound.start();
+    }
+
+    /**
+     * Добавляет результаты завершённого раунда к общему счёту партии.
+     *
+     * Результаты берутся из Round. Сам класс Game не пересчитывает очки за карты, комбинации или канасты,
+     * т.к. эта ответственность уже реализована в механике раунда.
+     *
+     * Метод вызывается только после завершения раунда. Флаг
+     * currentRoundResultsApplied защищает от повторного начисления
+     * одних и тех же очков.
+     *
+     * @throws IllegalStateException если текущий раунд отсутствует
+     * или ещё не завершён
+     */
+    private void applyCurrentRoundResults() {
+        if (currentRound == null) {
+            throw new IllegalStateException("There is no current round");
+        }
+
+        RoundStatus status = currentRound.getStatus();
+
+        if (status != RoundStatus.FINISHED && status != RoundStatus.DEAD_HAND) {
+            throw new IllegalStateException("The current round has not finished");
+        }
+
+        if (currentRoundResultsApplied) {
+            return;
+        }
+
+        Map<Team, Integer> roundResults = currentRound.getRoundResults();
+
+        for (Team team : teams) {
+            int currentScore = teamScores.get(team);
+            int roundScore = roundResults.get(team);
+
+            teamScores.put(team, currentScore + roundScore);
+        }
+
+        currentRoundResultsApplied = true;
+    }
+
+    /**
+     * Возвращает список игроков партии.
+     *
+     * @return неизменяемый список игроков в порядке их расположения за столом
+     */
+    public List<Player> getPlayers() {
+        return List.copyOf(players);
+    }
+
+    /**
+     * Возвращает список команд партии.
+     *
+     * @return неизменяемый список двух команд
+     */
+    public List<Team> getTeams() {
+        return List.copyOf(teams);
+    }
+
+    /**
+     * Возвращает текущий раунд.
+
+     *
+     * @return текущий раунд
+     * @throws IllegalStateException если ни один раунд ещё не был запущен
+     */
+    public Round getCurrentRound() {
+        if (currentRound == null) {
+            throw new IllegalStateException("The game has not started yet");
+        }
+
+        return currentRound;
+    }
+
+    /**
+     * Возвращает суммарные очки команд за завершённые раунды.
+     *
+     * Если текущий раунд уже завершён, его результаты предварительно
+     * добавляются к общему счёту. Если раунд ещё продолжается, его
+     * промежуточные очки не учитываются.
+     *
+     * @return неизменяемая копия таблицы очков команд
+     */
+    public Map<Team, Integer> getTeamScores() {
+        if (currentRound != null && (currentRound.getStatus() == RoundStatus.FINISHED || currentRound.getStatus() == RoundStatus.DEAD_HAND)) {
+            applyCurrentRoundResults();
+        }
+
+        return Map.copyOf(teamScores);
+    }
+
+    /**
+     * Проверяет, завершилась ли партия.
+     *
+     * Партия завершается сразу после того, как одна из команд
+     * достигает или превышает целевое количество очков.
+     *
+     * Победитель фиксируется только один раз. Поэтому последующие
+     * изменения счёта не могут изменить результат партии.
+     *
+     * @return true, если партия завершена; false в противном случае
+     */
+    public boolean isFinished() {
+        if (winningTeam != null) {
+            return true;
+        }
+
+        if (currentRound != null && (currentRound.getStatus() == RoundStatus.FINISHED || currentRound.getStatus() == RoundStatus.DEAD_HAND)) {
+            applyCurrentRoundResults();
+        }
+
+        for (Team team : teams) {
+            if (teamScores.get(team) >= targetScore) {
+                winningTeam = team;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Возвращает команду, первой достигшую целевого количества очков.
+     *
+     * Победитель определяется в момент завершения партии и сохраняется.
+     * Последующее изменение счёта других команд не влияет на результат.
+     *
+     * @return команда-победитель или null, если партия ещё не завершена
+     */
+    public Team getWinningTeam() {
+        if (!isFinished()) {
+            return null;
+        }
+
+        return winningTeam;
+    }
+
+    /**
+     * Возвращает целевое количество очков для победы в партии.
+     *
+     * @return количество очков, необходимое для победы
+     */
+    public int getTargetScore() {
+        return targetScore;
+    }
+}

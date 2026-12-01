@@ -636,11 +636,12 @@ public class Round {
         return 120;
     }
 
+
     /**
      * Определяет стоимость карты в очках для расчёта комбинаций.
      *
-     * Красные и чёрные тройки обрабатываются отдельно
-     * и не участвуют в комбинациях.
+     * Стоимость определяется перечислением с поведением из класса Rank.
+     * Красные и чёрные тройки обрабатываются отдельно и не участвуют в комбинациях.
      *
      * @param card карта, стоимость которой необходимо определить
      * @return стоимость карты в очках
@@ -651,14 +652,13 @@ public class Round {
             throw new IllegalArgumentException("Card cannot be null");
         }
 
-        return switch (card.getRank()) {
-            case FOUR, FIVE, SIX, SEVEN -> 5;
-            case EIGHT, NINE, TEN, JACK, QUEEN, KING -> 10;
-            case ACE, TWO -> 20;
-            case JOKER -> 50;
-            case THREE -> throw new IllegalArgumentException("Threes cannot be used in melds");
-        };
+        if (card.getRank() == Rank.THREE) {
+            throw new IllegalArgumentException("Threes cannot be used in melds");
+        }
+
+        return card.getRank().getPoints();
     }
+
 
 
     /**
