@@ -365,4 +365,13 @@ public class Game {
     public int getTargetScore() {
         return targetScore;
     }
+
+    /**
+     * Проверяет, был ли запущен хотя бы один раунд.
+     *
+     * @return true, если текущий раунд существует
+     */
+    public boolean hasStarted() {
+        return currentRound != null;
+    }
 }

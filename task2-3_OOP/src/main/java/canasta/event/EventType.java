@@ -1,4 +1,3 @@
-
 package canasta.event;
 
 public enum EventType {

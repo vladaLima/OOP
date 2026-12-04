@@ -141,6 +141,15 @@ public class Round {
         this.roundNumber = roundNumber;
     }
 
+    /**
+     * Возвращает номер текущего раунда.
+     *
+     * @return номер раунда
+     */
+    public int getRoundNumber() {
+        return roundNumber;
+    }
+
 
     /**
      * Возвращает события текущего раунда в порядке их возникновения.
@@ -195,6 +204,13 @@ public class Round {
 
         status = RoundStatus.IN_PROGRESS;
         recordEvent(EventType.ROUND_STARTED, null, null, null, null, null, "Раунд начался");
+
+        // Перед каждой новой раздачей очищаем руку игроков, чтобы каждыйновый раунд начинался с новых карт,
+        // иначе появлялась ошибка с id карт, которые с началом каждого раунда считались с 0,
+        // и поэтому у игрока появлились в руке дублирующие карты
+        for (Player player : players) {
+            player.clearHand();
+        }
 
         dealCards();
         prepareDiscardPile();
@@ -396,21 +412,99 @@ public class Round {
         Card card = deck.drawCard();
         consecutivePasses = 0;
 
+
         while (card.isRedThree()) {
             redThrees.get(player).add(card);
-            recordEvent(EventType.RED_THREE_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок вытянул красную тройку");
+            recordEvent(
+                    EventType.RED_THREE_DRAWN,
+                    player,
+                    findTeamOfPlayer(player),
+                    List.of(card),
+                    card.getRank(),
+                    null,
+                    "Игрок вытянул красную тройку"
+            );
 
             if (deck.isEmpty()) {
-                hasDrawnThisTurn = true;
+                hasDrawnThisTurn = false;
+                consecutivePasses++;
+
+                recordEvent(
+                        EventType.TURN_PASSED,
+                        player,
+                        findTeamOfPlayer(player),
+                        null,
+                        null,
+                        null,
+                        "Игрок пропустил ход: после красной тройки в прикупе не осталось карт"
+                );
+
+                if (consecutivePasses == players.size()) {
+                    finishRound(null);
+                    status = RoundStatus.DEAD_HAND;
+
+                    recordEvent(
+                            EventType.DEAD_HAND,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            "Раунд завершён из-за четырёх последовательных пропусков"
+                    );
+                } else {
+                    recordEvent(
+                            EventType.TURN_ENDED,
+                            player,
+                            findTeamOfPlayer(player),
+                            null,
+                            null,
+                            null,
+                            "Ход пропущен"
+                    );
+
+                    nextTurn();
+                    turnNumber++;
+
+                    recordEvent(
+                            EventType.TURN_STARTED,
+                            getCurrentPlayer(),
+                            findTeamOfPlayer(getCurrentPlayer()),
+                            null,
+                            null,
+                            null,
+                            "Начался ход игрока"
+                    );
+                }
+
                 return;
             }
 
             card = deck.drawCard();
         }
 
+
         player.addCard(card);
         recordEvent(EventType.CARD_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок взял карту из прикупа");
         hasDrawnThisTurn = true;
+    }
+
+    /**
+     * Возвращает верхнюю карту стопки сброса.
+     *
+     * @return верхняя карта или null, если стопка пуста
+     */
+    public Card getTopDiscardCard() {
+        return discardPile.isEmpty() ? null : discardPile.getTopCard();
+    }
+
+    /**
+     * Проверяет, заморожена ли стопка сброса.
+     *
+     * @return true, если стопка заморожена
+     */
+    public boolean isDiscardPileFrozen() {
+        return discardPile.isFrozen();
     }
 
     /**
@@ -432,12 +526,46 @@ public class Round {
      * можно взять весь сброс, только если сразу использоваться верхнюю дикую карту
      * и создать с ней и еще двумя натуральными картами одного ранга из руки новую комбинацию.
      *
+     * ВАЖНАЯ ПРОВЕРКА:
+     * Взять стопку сброса при всех условиях игры можно т.т.т., когда у команда уже совершила первый выыход
+     * и набрала определенное количество очков для выхода, либо если эта новая комбинация с верхней картой сброса, либо
+     * существующая комбинация + верхняя карта сброса, позволят совершить команде первый выход с достаточным количеством очков.
+     *
      * @param meldRank достоинство создаваемой или используемой комбинации
      * @return true, если взятие стопки разрешено
      * @throws IllegalStateException если раунд не активен
      * @throws IllegalArgumentException если достоинство равно null или не может использоваться для комбинации
      */
+
     public boolean canTakeDiscardPile(Rank meldRank) {
+        if (!canCheckDiscardPile(meldRank)) {
+            return false;
+        }
+
+        if (canTakeDiscardPileWithNewMeld(meldRank)) {
+            return true;
+        }
+
+        Player player = getCurrentPlayer();
+        Team team = findTeamOfPlayer(player);
+
+        for (Meld meld : melds.get(team)) {
+            if (meld.getRank() == meldRank && canTakeDiscardPileWithExistingMeld(meldRank, meld)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Проверяет общие условия, необходимые для взятия стопки сброса текущим игроком.
+     *
+     * @param meldRank ранг комбинации, которую игрок планирует создать или дополнить
+     * @return true, если общие условия для взятия стопки сброса выполнены;
+     *        false в противном случае
+     */
+    private boolean canCheckDiscardPile(Rank meldRank) {
         if (status != RoundStatus.IN_PROGRESS) {
             throw new IllegalStateException("Round is not in progress");
         }
@@ -456,48 +584,94 @@ public class Round {
             return false;
         }
 
-        Player player = getCurrentPlayer();
+        return topCard.isWild() || topCard.getRank() == meldRank;
+    }
 
-        if (topCard.isWild()) {
-            return hasTwoNaturalCardsOfRankInHand(player, meldRank);
-        }
-
-        if (topCard.getRank() != meldRank) {
+    /**
+     * Проверяет, может ли текущий игрок взять стопку сброса, создав новую комбинацию
+     * с использованием её верхней карты.
+     *
+     * Для этого у игрока должны быть две натуральные карты указанного ранга в руке.
+     * Также проверяется, что после взятия стопки сброса выполняются требования правил
+     * к наличию канасты и минимальной стоимости первоначальной комбинации команды для первого выхода в игру.
+     *
+     * @param meldRank ранг создаваемой комбинации
+     * @return true, если игрок может взять стопку сброса, создав новую комбинацию;
+     *        false в противном случае
+     */
+    public boolean canTakeDiscardPileWithNewMeld(Rank meldRank) {
+        if (!canCheckDiscardPile(meldRank)) {
             return false;
         }
 
-        if (discardPile.isFrozen()) {
-            return hasTwoNaturalCardsOfRankInHand(player, meldRank);
+        Player player = getCurrentPlayer();
+        Team team = findTeamOfPlayer(player);
+
+        List<Card> naturalCards = findTwoNaturalCardsOfRankInHand(player, meldRank);
+
+        if (naturalCards.size() < 2) {
+            return false;
         }
 
-        return hasMeldOfRank(player, meldRank) || hasTwoNaturalCardsOfRankInHand(player, meldRank);
-    }
+        Card topCard = discardPile.getTopCard();
 
+        Meld newMeld = new Meld(meldRank, List.of(naturalCards.get(0), naturalCards.get(1), topCard));
 
-    /**
-     * Проверяет, есть ли у игрока минимум две натуральные карты указанного достоинства.
-     * Для случая, когда верхняя карта сброса натуральная
-     *
-     * @param player игрок, чья рука проверяется
-     * @param rank достоинство карт для поиска
-     * @return {@code true}, если найдено минимум две подходящие карты
-     */
-    private boolean hasTwoNaturalCardsOfRankInHand(Player player, Rank rank) {
-        return player.getHand().stream().filter(card -> !card.isWild()).filter(card -> card.getRank() == rank).count() >= 2;
+        int remainingCards = player.getHandSize() - 2 + discardPile.size() - 1;
+
+        boolean hasCanastaAfterTaking = hasCanasta(team) || isCanasta(newMeld);
+        boolean enoughCardsRemain = remainingCards > 1 || hasCanastaAfterTaking;
+        boolean initialMeldAllowed = teamsWithInitialMeld.contains(team) || canMakeInitialMeld(team, List.of(newMeld));
+
+        return enoughCardsRemain && initialMeldAllowed;
     }
 
     /**
-     * Проверяет, есть ли у команды игрока комбинация указанного достоинства.
+     * Проверяет, может ли текущий игрок взять стопку сброса, добавив её верхнюю
+     * карту к существующей комбинации указанного ранга.
      *
-     * @param player игрок, для которого определяется команда
-     * @param rank достоинство карт в комбинации
-     * @return true, если у команды есть такая комбинация
+     * Проверяется, что комбинация принадлежит команде текущего игрока,
+     * стопка сброса не заморожена, а верхняя карта является натуральной
+     * и может быть добавлена к выбранной комбинации. Также проверяется,
+     * что после взятия стопки выполняются требования правил к наличию канасты.
+     *
+     * @param meldRank ранг комбинации, которую планируется дополнить
+     * @param meld существующая комбинация, к которой добавляется верхняя карта стопки
+     * @return true, если игрок может взять стопку сброса, дополнив указанную комбинацию;
+     *         false в противном случае
+     * @throws IllegalArgumentException если meld равен null,
+     *                                  не принадлежит команде текущего игрока
+     *                                  или имеет другой ранг
      */
-    private boolean hasMeldOfRank(Player player, Rank rank) {
-        Team playerTeam = findTeamOfPlayer(player);
+    public boolean canTakeDiscardPileWithExistingMeld(Rank meldRank, Meld meld) {
+        if (!canCheckDiscardPile(meldRank)) {
+            return false;
+        }
 
-        return melds.get(playerTeam).stream().anyMatch(meld -> meld.getRank() == rank);
+        if (meld == null) {
+            throw new IllegalArgumentException("Meld cannot be null");
+        }
+
+        Player player = getCurrentPlayer();
+        Team team = findTeamOfPlayer(player);
+        Card topCard = discardPile.getTopCard();
+
+        if (!melds.get(team).contains(meld) || meld.getRank() != meldRank) {
+            throw new IllegalArgumentException("Invalid meld to extend");
+        }
+
+        if (topCard.isWild() || discardPile.isFrozen()) {
+            return false;
+        }
+
+        Meld extendedMeld = meld.withAddedCard(topCard);
+
+        int remainingCards = player.getHandSize() + discardPile.size() - 1;
+        boolean hasCanastaAfterTaking = hasCanasta(team) || isCanasta(extendedMeld);
+
+        return remainingCards > 1 || hasCanastaAfterTaking;
     }
+
 
     /**
      * Заменяет существующую комбинацию команды её обновлённой версией.
@@ -566,7 +740,7 @@ public class Round {
             throw new IllegalStateException("Player has already drawn cards this turn");
         }
 
-        if (!canTakeDiscardPile(meldRank)) {
+        if (!canCheckDiscardPile(meldRank)) {
             throw new IllegalStateException("Cannot take discard pile");
         }
 
@@ -579,6 +753,14 @@ public class Round {
         if (useExistingMeld) {
             if (topCard.isWild() || discardPile.isFrozen() || meldToExtend.getRank() != meldRank || !melds.get(team).contains(meldToExtend)) {
                 throw new IllegalArgumentException("Invalid meld to extend");
+            }
+
+            if (!canTakeDiscardPileWithExistingMeld(meldRank, meldToExtend)) {
+                throw new IllegalStateException("Cannot take discard pile using existing meld");
+            }
+        } else {
+            if (!canTakeDiscardPileWithNewMeld(meldRank)) {
+                throw new IllegalStateException("Cannot take discard pile using new meld");
             }
         }
 
@@ -599,6 +781,21 @@ public class Round {
             newMeld = new Meld(meldRank, List.of(cardsForMeld.get(0), cardsForMeld.get(1), topCard));
         }
 
+        // Проверяем количество карт, которое останется у игрока после забора стопки
+        int cardsUsedForMeld = useExistingMeld ? 0 : 2;
+        int remainingCards = player.getHandSize() - cardsUsedForMeld + discardPile.size() - 1;
+
+        boolean hasCanastaAfterTaking = hasCanasta(team) || isCanasta(newMeld);
+
+        if (remainingCards <= 1 && !hasCanastaAfterTaking) {
+            throw new IllegalStateException("Cannot take the discard pile and leave one or zero cards without a canasta");
+        }
+
+        // При создании новой комбинации проверяем минимальный порог первого выхода
+        if (!useExistingMeld && !canMakeInitialMeld(team, List.of(newMeld))) {
+            throw new IllegalStateException("Minimum points for initial meld not reached");
+        }
+
         List<Card> takenCards = new ArrayList<>(discardPile.takeAllCards());
         takenCards.remove(topCard);
 
@@ -608,6 +805,7 @@ public class Round {
             player.removeCard(cardsForMeld.get(0));
             player.removeCard(cardsForMeld.get(1));
             melds.get(team).add(newMeld);
+            teamsWithInitialMeld.add(team);
         }
 
         for (Card card : takenCards) {
@@ -751,7 +949,7 @@ public class Round {
      * @return true, если первый выход разрешён
      * @throws IllegalArgumentException если команда или список комбинаций некорректны
      */
-    private boolean canMakeInitialMeld(Team team, List<Meld> newMelds) {
+    public boolean canMakeInitialMeld(Team team, List<Meld> newMelds) {
         if (team == null || !roundResults.containsKey(team)) {
             throw new IllegalArgumentException("Team does not exist");
         }
@@ -770,12 +968,57 @@ public class Round {
     }
 
     /**
+     * Проверяет, может ли текущий игрок выложить новые комбинации.
+     *
+     * @param newMelds список новых комбинаций
+     * @return true, если выкладывание разрешено
+     */
+    public boolean canCreateMeld(List<Meld> newMelds) {
+        if (status != RoundStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Round is not in progress");
+        }
+
+        if (!hasDrawnThisTurn) {
+            throw new IllegalStateException("Player must draw cards before creating melds");
+        }
+
+        if (newMelds == null || newMelds.isEmpty() || newMelds.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Invalid melds");
+        }
+
+        Player player = getCurrentPlayer();
+        Team team = findTeamOfPlayer(player);
+
+        List<Card> cardsToMeld = newMelds.stream().flatMap(meld -> meld.getCards().stream()).toList();
+
+        if (cardsToMeld.stream().distinct().count() != cardsToMeld.size()) {
+            throw new IllegalArgumentException("The same card cannot be used in multiple melds");
+        }
+
+        if (!player.getHand().containsAll(cardsToMeld)) {
+            throw new IllegalArgumentException("Player does not have all cards for melds");
+        }
+
+        if (!canMakeInitialMeld(team, newMelds)) {
+            return false;
+        }
+
+        int remainingCards = player.getHandSize() - cardsToMeld.size();
+
+        boolean hasCanastaAfterMeld = hasCanasta(team) || newMelds.stream().anyMatch(this::isCanasta);
+
+        // Сразу запрещаем ситуацию, при которой потом, когда у игрока останется 1 карта
+        // и ему надо будет ее сбросить, то у него не окажется канасты и будет тупик
+        return remainingCards > 1 || hasCanastaAfterMeld;
+    }
+
+    /**
      * Позволяет текущему игроку выложить одну или несколько новых комбинаций.
      *
      * Проверяет наличие всех карт в руке игрока и выполнение условия первого выхода команды.
      * После успешной проверки карты удаляются из руки, а комбинации добавляются на стол команды.
      *
-     * Осуществляется проверка для выхода из игры (boolean willGoOut).
+     * Осуществляется проверка для выхода из игры (remainingCards).
      * Проверяется 1-ый вариант: игрок использовал к концу игры все карты из руки (последнюю карту выложил в комбинацию).
      * У команды игрока должна быть выложена хотя бы 1 канаста за всю игру.
      * Если у игрока не осталось карт в руке, то игрок выходит, завершает раунд для всей команды.
@@ -816,14 +1059,13 @@ public class Round {
             throw new IllegalArgumentException("Minimum points for initial meld not reached");
         }
 
+        int remainingCards = player.getHandSize() - cardsToMeld.size();
 
-        boolean willGoOut = player.getHand().size() == cardsToMeld.size();
         boolean hasCanastaAfterMeld = hasCanasta(team) || newMelds.stream().anyMatch(this::isCanasta);
 
-        if (willGoOut && !hasCanastaAfterMeld) {
+        if (remainingCards <= 1 && !hasCanastaAfterMeld) {
             throw new IllegalStateException("Cannot go out without a canasta");
         }
-
 
         for (Card card : cardsToMeld) {
             player.removeCard(card);
@@ -860,6 +1102,58 @@ public class Round {
      */
 
     public void addCardsToExistingMeld(List<Card> cardsToAdd, Meld meld) {
+        if (!canAddCardsToExistingMeld(cardsToAdd, meld)) {
+            throw new IllegalStateException("Cannot add these cards to the meld");
+        }
+
+        Player player = getCurrentPlayer();
+        Team team = findTeamOfPlayer(player);
+
+        Meld updatedMeld = meld;
+
+        for (Card card : cardsToAdd) {
+            updatedMeld = updatedMeld.withAddedCard(card);
+        }
+
+        replaceMeld(team, meld, updatedMeld);
+
+        for (Card card : cardsToAdd) {
+            player.removeCard(card);
+        }
+
+        recordEvent(
+                EventType.CARDS_ADDED_TO_MELD,
+                player,
+                team,
+                cardsToAdd,
+                updatedMeld.getRank(),
+                null,
+                "Игрок добавил карты в существующую комбинацию"
+        );
+
+        if (player.isHandEmpty()) {
+            recordEvent(
+                    EventType.PLAYER_WENT_OUT,
+                    player,
+                    team,
+                    null,
+                    null,
+                    null,
+                    "Игрок вышел из раунда"
+            );
+
+            finishRound(team);
+        }
+    }
+
+    /**
+     * Проверяет, может ли текущий игрок добавить указанные карты в существующую комбинацию своей команды.
+     *
+     * @param cardsToAdd карты, которые нужно добавить
+     * @param meld комбинация, которую нужно дополнить
+     * @return true, если добавление разрешено
+     */
+    public boolean canAddCardsToExistingMeld(List<Card> cardsToAdd, Meld meld) {
         if (status != RoundStatus.IN_PROGRESS) {
             throw new IllegalStateException("Round is not in progress");
         }
@@ -868,15 +1162,11 @@ public class Round {
             throw new IllegalStateException("Player must draw before adding cards to a meld");
         }
 
-        if (cardsToAdd == null || cardsToAdd.isEmpty()) {
-            throw new IllegalArgumentException("Cards to add cannot be null or empty");
+        if (cardsToAdd == null || cardsToAdd.isEmpty() || cardsToAdd.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Invalid cards to add");
         }
 
-        if (cardsToAdd.stream().anyMatch(Objects::isNull)) {
-            throw new IllegalArgumentException("Cards to add cannot contain null");
-        }
-
-        if (new HashSet<>(cardsToAdd).size() != cardsToAdd.size()) {
+        if (cardsToAdd.stream().distinct().count() != cardsToAdd.size()) {
             throw new IllegalArgumentException("Cards to add cannot contain duplicates");
         }
 
@@ -898,28 +1188,22 @@ public class Round {
         Meld updatedMeld = meld;
 
         for (Card card : cardsToAdd) {
+            if (card.isRedThree() || card.isBlackThree()) {
+                return false;
+            }
+
+            if (!card.isWild() && card.getRank() != meld.getRank()) {
+                return false;
+            }
+
             updatedMeld = updatedMeld.withAddedCard(card);
         }
 
-        boolean willGoOut = player.getHandSize() == cardsToAdd.size();
+        int remainingCards = player.getHandSize() - cardsToAdd.size();
+
         boolean hasCanastaAfterAdd = hasCanasta(team) || isCanasta(updatedMeld);
 
-        if (willGoOut && !hasCanastaAfterAdd) {
-            throw new IllegalStateException("Cannot go out without a canasta");
-        }
-
-        replaceMeld(team, meld, updatedMeld);
-
-        for (Card card : cardsToAdd) {
-            player.removeCard(card);
-        }
-
-        recordEvent(EventType.CARDS_ADDED_TO_MELD, player, team, cardsToAdd, updatedMeld.getRank(), null, "Игрок добавил карты в существующую комбинацию");
-
-        if (player.isHandEmpty()) {
-            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
-            finishRound(team);
-        }
+        return remainingCards > 1 || hasCanastaAfterAdd;
     }
 
 
@@ -1040,7 +1324,7 @@ public class Round {
      * @return true, если команда собрала хотя бы одну канасту
      * @throws IllegalArgumentException если команда не участвует в раунде
      */
-    private boolean hasCanasta(Team team) {
+    public boolean hasCanasta(Team team) {
         if (team == null || !roundResults.containsKey(team)) {
             throw new IllegalArgumentException("Team does not exist");
         }

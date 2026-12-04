@@ -347,24 +347,24 @@ class RoundTest {
     @Test
     @DisplayName("Игровая ситуация: взятие незамороженного сброса — две натуральные карты и верхняя карта сброса образуют новую комбинацию")
     void takeUnfrozenDiscardPileShouldCreateNewMeld() {
-        Card eight1 = RoundTestFactory.card(Rank.EIGHT, Suit.HEARTS, 0);
-        Card eight2 = RoundTestFactory.card(Rank.EIGHT, Suit.DIAMONDS, 0);
-        Card discardEight = RoundTestFactory.card(Rank.EIGHT, Suit.CLUBS, 0);
+        Card ace1 = RoundTestFactory.card(Rank.ACE, Suit.HEARTS, 0);
+        Card ace2 = RoundTestFactory.card(Rank.ACE, Suit.DIAMONDS, 0);
+        Card discardAce = RoundTestFactory.card(Rank.ACE, Suit.CLUBS, 0);
 
-        createRound(createNorthHand(List.of(eight1, eight2)), List.of(discardEight));
+        createRound(createNorthHand(List.of(ace1, ace2)), List.of(discardAce));
 
         round.start();
 
         int handSizeBefore = round.getCurrentPlayer().getHandSize();
 
-        assertTrue(round.canTakeDiscardPile(Rank.EIGHT));
+        assertTrue(round.canTakeDiscardPile(Rank.ACE));
 
-        round.takeDiscardPile(Rank.EIGHT, null);
+        round.takeDiscardPile(Rank.ACE, null);
 
         List<Meld> teamMelds = round.getMelds(teams.get(0));
 
         assertEquals(1, teamMelds.size());
-        assertEquals(Rank.EIGHT, teamMelds.get(0).getRank());
+        assertEquals(Rank.ACE, teamMelds.get(0).getRank());
         assertEquals(3, teamMelds.get(0).getCards().size());
         assertEquals(handSizeBefore - 2, round.getCurrentPlayer().getHandSize());
     }
@@ -386,23 +386,23 @@ class RoundTest {
     @Test
     @DisplayName("Игровая ситуация: взятие замороженного сброса — две натуральные карты и верхняя карта образуют новую комбинацию")
     void takeFrozenDiscardPileShouldCreateNewMeld() {
-        Card eight1 = RoundTestFactory.card(Rank.EIGHT, Suit.HEARTS, 0);
-        Card eight2 = RoundTestFactory.card(Rank.EIGHT, Suit.DIAMONDS, 0);
+        Card ace1 = RoundTestFactory.card(Rank.ACE, Suit.HEARTS, 0);
+        Card ace2 = RoundTestFactory.card(Rank.ACE, Suit.DIAMONDS, 0);
         Card initialWildCard = RoundTestFactory.card(Rank.TWO, Suit.HEARTS, 0);
-        Card initialTopCard = RoundTestFactory.card(Rank.EIGHT, Suit.CLUBS, 0);
+        Card initialTopCard = RoundTestFactory.card(Rank.ACE, Suit.CLUBS, 0);
 
-        createRound(createNorthHand(List.of(eight1, eight2)), List.of(initialWildCard, initialTopCard));
+        createRound(createNorthHand(List.of(ace1, ace2)), List.of(initialWildCard, initialTopCard));
 
         round.start();
 
-        assertTrue(round.canTakeDiscardPile(Rank.EIGHT));
+        assertTrue(round.canTakeDiscardPile(Rank.ACE));
 
-        round.takeDiscardPile(Rank.EIGHT, null);
+        round.takeDiscardPile(Rank.ACE, null);
 
         List<Meld> teamMelds = round.getMelds(teams.get(0));
 
         assertEquals(1, teamMelds.size());
-        assertEquals(Rank.EIGHT, teamMelds.get(0).getRank());
+        assertEquals(Rank.ACE, teamMelds.get(0).getRank());
         assertEquals(3, teamMelds.get(0).getCards().size());
     }
 
@@ -539,25 +539,24 @@ class RoundTest {
     }
 
     /**
-     * Проверяет запрет завершения раунда игроком, команда которого ещё не собрала канасту.
+     * Проверяет запрет выкладывания комбинаций, после которого у игрока
+     * остаётся одна карта без канасты, и запрет выхода без канасты.
      *
      * Подготовка игровой ситуации:
-     * - Север получает 11 карт, из которых можно составить две комбинации:
-     *   семь тузов и четыре короля;
-     * - обе комбинации соответствуют минимальному количеству карт
-     *   для создания комбинации, но ни одна из них не является канастой
-     *   до выкладывания;
+     * - Север получает 11 карт: шесть тузов и пять королей;
+     * - можно создать две комбинации: шесть тузов и пять королей;
+     * - ни одна из комбинаций не является канастой;
      * - после начала раунда Север берёт карту из прикупа.
      *
      * Ход проверки:
-     * 1. Север создаёт комбинацию из семи тузов.
-     * 2. Север создаёт комбинацию из четырёх королей.
-     * 3. После выкладывания комбинаций у него остаётся одна карта.
-     * 4. Север пытается сбросить последнюю карту и завершить раунд.
-     *
+     * 1. Север пытается создать обе комбинации одновременно.
+     * 2. После их выкладывания у него осталась бы одна карта.
+     * 3. Создание комбинаций должно завершиться исключением.
+     * 4. Проверяется, что карты остались в руке, комбинации не выложены,
+     *    а раунд продолжается.
      */
     @Test
-    @DisplayName("Игровая ситуация: игрок пытается выйти без канасты — завершение раунда запрещено")
+    @DisplayName("Игровая ситуация: нельзя оставить одну карту без канасты при выкладывании комбинаций")
     void shouldNotAllowGoingOutWithoutCanasta() {
         List<Card> aces = List.of(
                 RoundTestFactory.card(Rank.ACE, Suit.HEARTS, 0),
@@ -588,15 +587,14 @@ class RoundTest {
         Meld aceMeld = new Meld(Rank.ACE, aces);
         Meld kingMeld = new Meld(Rank.KING, kings);
 
-        round.createMeld(List.of(aceMeld, kingMeld));
+        int handSizeBefore = round.getCurrentPlayer().getHandSize();
 
-        assertEquals(1, round.getCurrentPlayer().getHandSize());
+        assertEquals(12, handSizeBefore);
 
-        Card lastCard = round.getCurrentPlayer().getHand().get(0);
-
-        assertThrows(IllegalStateException.class, () -> round.discardCard(lastCard));
-
-        assertEquals(RoundStatus.IN_PROGRESS, round.getStatus());
+        assertThrows(IllegalStateException.class, () -> round.createMeld(List.of(aceMeld, kingMeld)));
+        assertEquals(handSizeBefore, round.getCurrentPlayer().getHandSize(), "Карты не должны удаляться из руки после запрещённого выкладывания");
+        assertTrue(round.getMelds(teams.get(0)).isEmpty(), "Комбинации не должны появляться на столе");
+        assertEquals(RoundStatus.IN_PROGRESS, round.getStatus(), "Раунд должен продолжаться после отклонения действия");
     }
 
     /**
