@@ -1,6 +1,7 @@
 
 package canasta.bot;
 
+import canasta.model.Card;
 import canasta.model.Meld;
 import canasta.model.Player;
 
@@ -49,4 +50,17 @@ public interface BotStrategy {
      * @return true, если стратегия рекомендует забрать стопку
      */
     boolean shouldTakeDiscardPile(boolean canTakeWithExistingMeld, boolean canTakeWithNewMeld);
+
+    /**
+     * Выбирает карты из руки игрока для добавления в существующую комбинацию своей команды.
+     *
+     * Стратегия самостоятельно определяет, какие из доступных
+     * карт следует использовать для пополнения комбинации.
+     *
+     * @param player игрок, принимающий решение
+     * @param meld существующая комбинация команды
+     * @param possibleCards карты из руки игрока, которые можно рассмотреть для добавления в комбинацию
+     * @return список выбранных карт или пустой список, если стратегия не рекомендует пополнять комбинацию
+     */
+    List<Card> chooseCardsToAdd(Player player, Meld meld, List<Card> possibleCards);
 }

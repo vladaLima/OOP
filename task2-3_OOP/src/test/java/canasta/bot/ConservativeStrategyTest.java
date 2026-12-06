@@ -1,3 +1,4 @@
+
 package canasta.bot;
 
 import canasta.model.Card;
@@ -45,8 +46,9 @@ class ConservativeStrategyTest {
 
         List<Meld> selected = strategy.chooseMelds(player, List.of(meldWithWildCard, meldWithoutWildCards));
 
-        assertEquals(1, selected.size());
-        assertSame(meldWithoutWildCards, selected.get(0));
+        assertEquals(2, selected.size());
+        assertEquals(meldWithoutWildCards, selected.get(0));
+        assertEquals(meldWithWildCard, selected.get(1));
     }
 
     @Test
@@ -67,13 +69,14 @@ class ConservativeStrategyTest {
 
         List<Meld> selected = strategy.chooseMelds(player, List.of(smallerMeld, largerMeld));
 
-        assertEquals(1, selected.size());
-        assertSame(largerMeld, selected.get(0));
+        assertEquals(2, selected.size());
+        assertEquals(largerMeld, selected.get(0));
+        assertEquals(smallerMeld, selected.get(1));
     }
 
     @Test
-    @DisplayName("Выбирает только одну комбинацию за ход")
-    void chooseMeldsSelectsOnlyOneMeld() {
+    @DisplayName("Выбирает несколько комбинаций, если они не пересекаются")
+    void chooseMeldsSelectsMultipleNonOverlappingMelds() {
         Meld firstMeld = new Meld(Rank.SEVEN, List.of(
                 regularCard(1, Rank.SEVEN, Suit.HEARTS),
                 regularCard(2, Rank.SEVEN, Suit.DIAMONDS),
@@ -83,12 +86,15 @@ class ConservativeStrategyTest {
         Meld secondMeld = new Meld(Rank.EIGHT, List.of(
                 regularCard(4, Rank.EIGHT, Suit.HEARTS),
                 regularCard(5, Rank.EIGHT, Suit.DIAMONDS),
-                regularCard(6, Rank.EIGHT, Suit.CLUBS)
+                regularCard(6, Rank.EIGHT, Suit.CLUBS),
+                regularCard(7, Rank.TWO, Suit.DIAMONDS)
         ));
 
         List<Meld> selected = strategy.chooseMelds(player, List.of(firstMeld, secondMeld));
 
-        assertEquals(1, selected.size());
+        assertEquals(2, selected.size());
+        assertEquals(firstMeld, selected.get(0));
+        assertEquals(secondMeld, selected.get(1));
     }
 
     @Test
@@ -149,8 +155,8 @@ class ConservativeStrategyTest {
     }
 
     @Test
-    @DisplayName("Не разрешает выход, если одна карта остаётся для сброса")
-    void shouldNotGoOutWhenOneCardRemainsForDiscard() {
+    @DisplayName("Разрешает выход, если одна карта остаётся для сброса")
+    void shouldGoOutWhenOneCardRemainsForDiscard() {
         Card first = regularCard(1, Rank.SEVEN, Suit.HEARTS);
         Card second = regularCard(2, Rank.SEVEN, Suit.DIAMONDS);
         Card third = regularCard(3, Rank.SEVEN, Suit.CLUBS);
@@ -163,7 +169,7 @@ class ConservativeStrategyTest {
 
         Meld meld = new Meld(Rank.SEVEN, List.of(first, second, third));
 
-        assertFalse(strategy.shouldGoOut(player, List.of(meld), true));
+        assertTrue(strategy.shouldGoOut(player, List.of(meld), true));
     }
 
     @Test
@@ -234,7 +240,6 @@ class ConservativeStrategyTest {
         assertThrows(IllegalArgumentException.class, () -> strategy.shouldGoOut(player, Arrays.asList((Meld) null), true));
     }
 
-
     @Test
     @DisplayName("Забирает стопку, если верхнюю карту можно добавить к существующей комбинации")
     void shouldTakeDiscardPileWhenCanExtendExistingMeld() {
@@ -242,9 +247,9 @@ class ConservativeStrategyTest {
     }
 
     @Test
-    @DisplayName("Не забирает стопку, если можно только создать новую комбинацию")
-    void shouldNotTakeDiscardPileWhenOnlyNewMeldIsPossible() {
-        assertFalse(strategy.shouldTakeDiscardPile( false, true));
+    @DisplayName("Забирает стопку, если можно создать новую комбинацию")
+    void shouldTakeDiscardPileWhenOnlyNewMeldIsPossible() {
+        assertTrue(strategy.shouldTakeDiscardPile(false, true));
     }
 
     @Test
@@ -252,6 +257,4 @@ class ConservativeStrategyTest {
     void shouldNotTakeDiscardPileWhenNoMeldIsPossible() {
         assertFalse(strategy.shouldTakeDiscardPile(false, false));
     }
-
-
 }

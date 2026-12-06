@@ -151,4 +151,24 @@ public class Meld {
 
         return new Meld(rank, updatedCards);
     }
+
+    /**
+     * Проверяет, является ли комбинация чистой канастой.
+     *
+     * @return true, если комбинация содержит не менее семи карт
+     * и не содержит диких карт
+     */
+    public boolean isCleanCanasta() {
+        return cards.size() >= 7 && cards.stream().noneMatch(Card::isWild);
+    }
+
+    /**
+     * Проверяет, является ли комбинация грязной канастой.
+     *
+     * @return true, если комбинация содержит не менее семи карт
+     * и хотя бы одну дикую карту
+     */
+    public boolean isDirtyCanasta() {
+        return cards.size() >= 7 && cards.stream().anyMatch(Card::isWild);
+    }
 }

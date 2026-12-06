@@ -1175,7 +1175,12 @@ public class Round {
                 return false;
             }
 
-            updatedMeld = updatedMeld.withAddedCard(card);
+            try {
+                updatedMeld = updatedMeld.withAddedCard(card);
+            } catch (IllegalArgumentException exception) {
+                // Добавление нарушает правила комбинации (например диких карт стало > натуральных)
+                return false;
+            }
         }
 
         int remainingCards = player.getHandSize() - cardsToAdd.size();

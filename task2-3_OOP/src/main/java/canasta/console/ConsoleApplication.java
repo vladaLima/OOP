@@ -3,6 +3,7 @@ package canasta.console;
 import canasta.game.Game;
 import canasta.model.Player;
 import canasta.model.Team;
+import canasta.simulation.TournamentSimulator;
 
 import java.util.List;
 import java.util.Random;
@@ -37,11 +38,20 @@ public class ConsoleApplication {
         this.scanner = scanner;
     }
 
-    /**
-     * Запускает консольное приложение.
-     */
     public void run() {
         System.out.println("          КАНАСТА");
+        System.out.println();
+        System.out.println("1. Начать обычную игру");
+        System.out.println("2. Провести турнир ботов (1000 партий)");
+        System.out.println();
+
+        int choice = readMenuChoice();
+
+        if (choice == 2) {
+            runTournament();
+
+            return;
+        }
 
         long seed = readSeed();
 
@@ -53,6 +63,39 @@ public class ConsoleApplication {
         ConsoleController controller = new ConsoleController(scanner, new ConsoleRenderer());
 
         controller.run(game);
+    }
+
+    /**
+     * Запрашивает выбор режима работы приложения.
+     *
+     * @return номер выбранного режима
+     */
+    private int readMenuChoice() {
+        while (true) {
+            System.out.print("Выберите режим работы: ");
+
+            String input = scanner.nextLine().trim();
+
+            if (input.equals("1") || input.equals("2")) {
+                return Integer.parseInt(input);
+            }
+
+            System.out.println("Введите 1 или 2");
+        }
+    }
+
+    /**
+     * Запускает турнир между стратегиями ботов и отображает его результаты.
+     */
+    private void runTournament() {
+        long seed = readSeed();
+
+        TournamentSimulator simulator = new TournamentSimulator();
+
+        TournamentSimulator.TournamentResult result = simulator.simulateTournament(1000, seed);
+
+        ConsoleRenderer renderer = new ConsoleRenderer();
+        renderer.displayTournamentResult(result, seed);
     }
 
     /**

@@ -11,6 +11,7 @@ import canasta.model.Player;
 import canasta.model.Rank;
 import canasta.model.Suit;
 import canasta.model.Team;
+import canasta.simulation.TournamentSimulator;
 
 import java.util.List;
 import java.util.Map;
@@ -166,6 +167,26 @@ public class ConsoleRenderer {
         System.out.println("          ПАРТИЯ ЗАВЕРШЕНА");
         System.out.println("Победила команда " + winner.getId() + "!");
         displayScores(game);
+    }
+
+    /**
+     * Выводит результаты турнира между стратегиями ботов.
+     *
+     * @param result результаты турнира
+     * @param seed начальное значение генератора случайных чисел
+     */
+    public void displayTournamentResult(TournamentSimulator.TournamentResult result, long seed) {
+        if (result == null) {
+            throw new IllegalArgumentException("Tournament result cannot be null");
+        }
+
+        System.out.println();
+        System.out.println("          РЕЗУЛЬТАТЫ ТУРНИРА");
+        System.out.println("Количество партий: " + result.gamesCount());
+        System.out.println("Seed: " + seed);
+        System.out.printf("%-20s %-12s %-12s%n", "Стратегия", "Победы", "Доля побед");
+        System.out.printf("%-20s %-12d %.2f%%%n", "Осторожная", result.conservativeWins(), result.getConservativeWinRate());
+        System.out.printf("%-20s %-12d %.2f%%%n", "Агрессивная", result.aggressiveWins(), result.getAggressiveWinRate());
     }
 
     /**
