@@ -233,4 +233,32 @@ class ConservativeStrategyTest {
     void shouldGoOutThrowsWhenSelectedMeldsContainNull() {
         assertThrows(IllegalArgumentException.class, () -> strategy.shouldGoOut(player, Arrays.asList((Meld) null), true));
     }
+
+
+    @Test
+    @DisplayName("Забирает стопку, если верхнюю карту можно добавить к существующей комбинации")
+    void shouldTakeDiscardPileWhenCanExtendExistingMeld() {
+        assertTrue(strategy.shouldTakeDiscardPile(true, false));
+    }
+
+    @Test
+    @DisplayName("Не забирает стопку, если можно только создать новую комбинацию")
+    void shouldNotTakeDiscardPileWhenOnlyNewMeldIsPossible() {
+        assertFalse(strategy.shouldTakeDiscardPile( false, true));
+    }
+
+    @Test
+    @DisplayName("Не забирает стопку, если ни один способ недоступен")
+    void shouldNotTakeDiscardPileWhenNoMeldIsPossible() {
+        assertFalse(strategy.shouldTakeDiscardPile(false, false));
+    }
+
+    @Test
+    @DisplayName("Выбрасывает исключение, если размер стопки равен нулю или отрицательный")
+    void shouldTakeDiscardPileThrowsWhenDiscardPileSizeIsInvalid() {
+        assertThrows(IllegalArgumentException.class, () -> strategy.shouldTakeDiscardPile( true, false));
+
+        assertThrows(IllegalArgumentException.class, () -> strategy.shouldTakeDiscardPile(true, false));
+    }
+
 }

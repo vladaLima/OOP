@@ -124,4 +124,23 @@ public class AggressiveStrategy implements BotStrategy {
 
         return allCardsArePlayed || oneCardRemainsForDiscard;
     }
+
+
+    /**
+     * Агрессивная стратегия забирает стопку, если это разрешено хотя бы одним способом.
+     *
+     * Предпочитает получить сразу несколько карт,
+     * чтобы увеличить возможности выкладывания комбинаций.
+     *
+     * @param canTakeWithExistingMeld можно ли забрать стопку
+     * с помощью существующей комбинации
+     * @param canTakeWithNewMeld можно ли забрать стопку
+     * с созданием новой комбинации
+     * @return true, если стратегией рекомендуется забрать стопку
+     */
+    @Override
+    public boolean shouldTakeDiscardPile(boolean canTakeWithExistingMeld, boolean canTakeWithNewMeld) {
+        return canTakeWithExistingMeld || canTakeWithNewMeld;
+    }
+
 }

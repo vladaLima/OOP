@@ -251,4 +251,29 @@ class AggressiveStrategyTest {
     void shouldGoOutThrowsWhenSelectedMeldsContainNull() {
         assertThrows(IllegalArgumentException.class, () -> strategy.shouldGoOut(player, java.util.Arrays.asList((Meld) null), true));
     }
+
+    @Test
+    @DisplayName("Забирает стопку, если можно дополнить существующую комбинацию")
+    void shouldTakeDiscardPileWhenCanExtendExistingMeld() {
+        assertTrue(strategy.shouldTakeDiscardPile(true, false));
+    }
+
+    @Test
+    @DisplayName("Забирает стопку, если можно создать новую комбинацию")
+    void shouldTakeDiscardPileWhenCanCreateNewMeld() {
+        assertTrue(strategy.shouldTakeDiscardPile(false, true));
+    }
+
+    @Test
+    @DisplayName("Забирает стопку, если доступны оба способа")
+    void shouldTakeDiscardPileWhenBothMeldOptionsAreAvailable() {
+        assertTrue(strategy.shouldTakeDiscardPile(true, true));
+    }
+
+    @Test
+    @DisplayName("Не забирает стопку, если ни один способ недоступен")
+    void shouldNotTakeDiscardPileWhenNoMeldIsPossible() {
+        assertFalse(strategy.shouldTakeDiscardPile(false, false));
+    }
+
 }

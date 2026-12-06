@@ -166,17 +166,7 @@ public class Round {
     private void recordEvent(EventType type, Player player, Team team, List<Card> cards, Rank rank, Integer points, String description) {
         List<Integer> cardIds = cards == null ? List.of() : cards.stream().map(Card::getId).toList();
 
-        eventLog.add(new GameEvent(
-                type,
-                roundNumber,
-                turnNumber,
-                player == null ? null : player.getId(),
-                team == null ? null : team.getId(),
-                cardIds,
-                rank,
-                points,
-                description
-        ));
+        eventLog.add(new GameEvent(type, roundNumber, turnNumber, player == null ? null : player.getId(), team == null ? null : team.getId(), cardIds, rank, points, description));
     }
 
     /**
@@ -415,66 +405,26 @@ public class Round {
 
         while (card.isRedThree()) {
             redThrees.get(player).add(card);
-            recordEvent(
-                    EventType.RED_THREE_DRAWN,
-                    player,
-                    findTeamOfPlayer(player),
-                    List.of(card),
-                    card.getRank(),
-                    null,
-                    "Игрок вытянул красную тройку"
-            );
+            recordEvent(EventType.RED_THREE_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок вытянул красную тройку");
 
             if (deck.isEmpty()) {
                 hasDrawnThisTurn = false;
                 consecutivePasses++;
 
-                recordEvent(
-                        EventType.TURN_PASSED,
-                        player,
-                        findTeamOfPlayer(player),
-                        null,
-                        null,
-                        null,
-                        "Игрок пропустил ход: после красной тройки в прикупе не осталось карт"
-                );
+                recordEvent(EventType.TURN_PASSED, player, findTeamOfPlayer(player), null, null, null, "Игрок пропустил ход: после красной тройки в прикупе не осталось карт");
 
                 if (consecutivePasses == players.size()) {
                     finishRound(null);
                     status = RoundStatus.DEAD_HAND;
 
-                    recordEvent(
-                            EventType.DEAD_HAND,
-                            null,
-                            null,
-                            null,
-                            null,
-                            null,
-                            "Раунд завершён из-за четырёх последовательных пропусков"
-                    );
+                    recordEvent(EventType.DEAD_HAND, null, null, null, null, null, "Раунд завершён из-за четырёх последовательных пропусков");
                 } else {
-                    recordEvent(
-                            EventType.TURN_ENDED,
-                            player,
-                            findTeamOfPlayer(player),
-                            null,
-                            null,
-                            null,
-                            "Ход пропущен"
-                    );
+                    recordEvent(EventType.TURN_ENDED, player, findTeamOfPlayer(player), null, null, null, "Ход пропущен");
 
                     nextTurn();
                     turnNumber++;
 
-                    recordEvent(
-                            EventType.TURN_STARTED,
-                            getCurrentPlayer(),
-                            findTeamOfPlayer(getCurrentPlayer()),
-                            null,
-                            null,
-                            null,
-                            "Начался ход игрока"
-                    );
+                    recordEvent(EventType.TURN_STARTED, getCurrentPlayer(), findTeamOfPlayer(getCurrentPlayer()), null, null, null, "Начался ход игрока");
                 }
 
                 return;
@@ -490,6 +440,15 @@ public class Round {
     }
 
     /**
+     * Проверяет, остались ли карты в прикупе.
+     *
+     * @return true, если прикуп пуст
+     */
+    public boolean isDeckEmpty() {
+        return deck.isEmpty();
+    }
+
+    /**
      * Возвращает верхнюю карту стопки сброса.
      *
      * @return верхняя карта или null, если стопка пуста
@@ -497,6 +456,17 @@ public class Round {
     public Card getTopDiscardCard() {
         return discardPile.isEmpty() ? null : discardPile.getTopCard();
     }
+
+
+    /**
+     * Возвращает количество карт в стопке сброса.
+     *
+     * @return количество карт в стопке
+     */
+    public int getDiscardPileSize() {
+        return discardPile.size();
+    }
+
 
     /**
      * Проверяет, заморожена ли стопка сброса.
@@ -729,6 +699,9 @@ public class Round {
      * Используется для проверки завершения раунда при пустом прикупе.
      * Если игрок взял стопку сброса, значит он совершил ход и счетчик пропуска ходов сбрасывается.
      *
+     * Проверяется граничная ситуация, когда у игрока на руке были 2 карты, он взял прикуп,
+     * в котором была 1 карта, с ней сделал комбинацию и вышел из игры
+     *
      * @param meldRank достоинство создаваемой или используемой комбинации
      * @param meldToExtend существующая комбинация для добавления верхней карты; null, если создаётся новая комбинация
      * @throws IllegalStateException если раунд не активен или взятие запрещено
@@ -821,6 +794,12 @@ public class Round {
 
         hasDrawnThisTurn = true;
         consecutivePasses = 0;
+
+        if (player.isHandEmpty()) {
+            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
+
+            finishRound(team);
+        }
     }
 
     /**

@@ -109,4 +109,23 @@ public class ConservativeStrategy implements BotStrategy {
 
         return cardsToPlay.equals(playerCards);
     }
+
+
+    /**
+     * Осторожная стратегия предпочитает забирать стопку, только если верхнюю карту можно добавить к существующей комбинации.
+     *
+     * Если для взятия стопки требуется создание новой комбинации,
+     * бот предпочитает взять карту из прикупа.
+     *
+     * @param canTakeWithExistingMeld можно ли забрать стопку
+     * с помощью существующей комбинации
+     * @param canTakeWithNewMeld можно ли забрать стопку
+     * с созданием новой комбинации
+     * @return true, если стратегия рекомендует забрать стопку
+     */
+    @Override
+    public boolean shouldTakeDiscardPile(boolean canTakeWithExistingMeld, boolean canTakeWithNewMeld) {
+        return canTakeWithExistingMeld;
+    }
+
 }
