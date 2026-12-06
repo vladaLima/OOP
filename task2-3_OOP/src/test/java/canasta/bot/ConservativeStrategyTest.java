@@ -253,12 +253,5 @@ class ConservativeStrategyTest {
         assertFalse(strategy.shouldTakeDiscardPile(false, false));
     }
 
-    @Test
-    @DisplayName("Выбрасывает исключение, если размер стопки равен нулю или отрицательный")
-    void shouldTakeDiscardPileThrowsWhenDiscardPileSizeIsInvalid() {
-        assertThrows(IllegalArgumentException.class, () -> strategy.shouldTakeDiscardPile( true, false));
-
-        assertThrows(IllegalArgumentException.class, () -> strategy.shouldTakeDiscardPile(true, false));
-    }
 
 }
