@@ -4,3 +4,4 @@ out
 target
 venv
 __pycache__
+/task2-3_OOP/saves/tournament-results.json
