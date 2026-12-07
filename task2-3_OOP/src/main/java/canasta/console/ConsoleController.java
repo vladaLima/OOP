@@ -8,7 +8,11 @@ import canasta.model.Meld;
 import canasta.model.Player;
 import canasta.model.Rank;
 import canasta.model.Team;
+import canasta.persistence.GameSaveService;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,6 +26,8 @@ import java.util.List;
 public class ConsoleController {
     private final java.util.Scanner scanner;
     private final ConsoleRenderer renderer;
+
+    private static final Path SAVE_PATH = Path.of("saves", "canasta-save.json");
 
     /**
      * Создаёт контроллер со стандартным консольным вводом.
@@ -84,12 +90,16 @@ public class ConsoleController {
      * Управляет ходами игроков в одном раунде.
      * Осуществляется ручное управление всеми 4 игроками.
      *
+     * Перед каждым ходом игрок может сохранить игру или посмотреть JSON.
+     *
      * @param game текущая партия
      * @param round текущий раунд
      */
     private void playRound(Game game, Round round) {
 
         while (round.getStatus() == RoundStatus.IN_PROGRESS) {
+
+            handleSaveMenu(game);
 
             Player player = round.getCurrentPlayer();
 
@@ -113,6 +123,63 @@ public class ConsoleController {
         }
 
         renderer.displayEvents(round.getEvents());
+    }
+
+
+    /**
+     * Предлагает сохранить игру или посмотреть содержимое JSON-файла.
+     *
+     * @param game текущая партия
+     */
+    private void handleSaveMenu(Game game) {
+
+        while (true) {
+                System.out.println("\n          СОХРАНЕНИЕ ИГРЫ ");
+            System.out.println("1. Продолжить игру");
+            System.out.println("2. Сохранить игру");
+            System.out.println("3. Посмотреть JSON-файл");
+
+            System.out.println();
+            int choice = readInt("Выберите действие: ");
+
+            switch (choice) {
+                case 1 -> {
+                    return;
+                }
+
+                case 2 -> {
+                    GameSaveService saveService = new GameSaveService();
+
+                    try {
+                        saveService.save(game, SAVE_PATH);
+                        System.out.println();
+                        System.out.println("Игра успешно сохранена!");
+                        System.out.println("Файл: " + SAVE_PATH.toAbsolutePath());
+                    } catch (IOException | IllegalArgumentException exception) {
+                        System.out.println("Ошибка сохранения: " + exception.getMessage());
+                    }
+                }
+
+                case 3 -> {
+                    try {
+                        if (!Files.exists(SAVE_PATH)) {
+                            System.out.println("Файл сохранения пока не существует.");
+                            continue;
+                        }
+
+                        String json = Files.readString(SAVE_PATH);
+
+                        System.out.println("           JSON СОХРАНЕНИЯ");
+                        System.out.println(json);
+
+                    } catch (IOException exception) {
+                        System.out.println("Ошибка чтения файла: " + exception.getMessage());
+                    }
+                }
+
+                default -> System.out.println("Неизвестная команда.");
+            }
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ package canasta.game;
 import canasta.event.EventLog;
 import canasta.event.EventType;
 import canasta.event.GameEvent;
+import canasta.model.GameRandom;
 import canasta.model.Player;
 import canasta.model.Team;
 
@@ -374,4 +375,157 @@ public class Game {
     public boolean hasStarted() {
         return currentRound != null;
     }
+
+    /**
+     * Возвращает состояние применения результатов текущего раунда.
+     */
+    public boolean isCurrentRoundResultsApplied() {
+        return currentRoundResultsApplied;
+    }
+
+    /**
+     * Возвращает состояние переноса событий текущего раунда.
+     */
+    public boolean isCurrentRoundEventsApplied() {
+        return currentRoundEventsApplied;
+    }
+
+    /**
+     * Возвращает номер текущего раунда.
+     */
+    public int getRoundNumber() {
+        return roundNumber;
+    }
+
+    /**
+     * Возвращает сохранённое состояние генератора случайных чисел.
+     */
+    public long getRandomState() {
+        if (!(random instanceof canasta.model.GameRandom gameRandom)) {
+            throw new IllegalStateException("Game must use GameRandom to save its random state");
+        }
+
+        return gameRandom.getState();
+    }
+
+    /**
+     * Возвращает очки команд без изменения состояния партии.
+     */
+    public Map<Integer, Integer> getTeamScoresForSave() {
+        Map<Integer, Integer> result = new java.util.HashMap<>();
+
+        for (Team team : teams) {
+            result.put(team.getId(), scoreBoard.getScore(team));
+        }
+
+        return Map.copyOf(result);
+    }
+
+    /**
+     * Возвращает уже зафиксированную команду-победителя без изменения состояния партии.
+     *
+     * @return команда-победитель или null
+     */
+    public Team getWinningTeamForSave() {
+        return winningTeam;
+    }
+
+    /**
+     * Возвращает события, записанные непосредственно в журнал партии, без событий текущего раунда.
+     * Возвращает только события из Game.eventLog, без событий раунда.
+     *
+     * getEvents() объединяет события всей партии и текущего раунда.
+     * Если сохранять их вместе, при загрузке можно получить дубликаты.
+     *
+     * Если вместо getStoredEvents() использовать Game.getEvents(), то события текущего раунда попадут в GameData.events,
+     * а затем ещё раз в RoundData.events. После загрузки получим дубликаты.
+     *
+     * @return неизменяемый список событий партии
+     */
+    public List<GameEvent> getStoredEvents() {
+        return eventLog.getEvents();
+    }
+
+
+    /**
+     * Восстанавливает партию из сохранённого состояния.
+     *
+     * Принимает уже восстановленный Round и восстанавливает по каждому раунду целую партию.
+     *
+     * @param players игроки партии
+     * @param teams команды партии
+     * @param random генератор случайных чисел с восстановленным состоянием
+     * @param targetScore целевое количество очков
+     * @param teamScores сохранённые очки команд по их идентификаторам
+     * @param winningTeamId идентификатор команды-победителя или null
+     * @param currentRound текущий раунд или null, если он ещё не запускался
+     * @param currentRoundResultsApplied признак применения результатов раунда
+     * @param currentRoundEventsApplied признак переноса событий раунда
+     * @param roundNumber номер текущего раунда
+     * @param events события журнала партии
+     * @return восстановленная партия
+     */
+    public static Game restore(
+            List<Player> players,
+            List<Team> teams,
+            GameRandom random,
+            int targetScore,
+            Map<Integer, Integer> teamScores,
+            Integer winningTeamId,
+            Round currentRound,
+            boolean currentRoundResultsApplied,
+            boolean currentRoundEventsApplied,
+            int roundNumber,
+            List<GameEvent> events
+    ) {
+        if (teamScores == null || events == null) {
+            throw new IllegalArgumentException("Saved collections cannot be null");
+        }
+
+        if (roundNumber < 0) {
+            throw new IllegalArgumentException("Round number cannot be negative");
+        }
+
+        if (currentRound == null && (roundNumber != 0 || currentRoundResultsApplied || currentRoundEventsApplied)) {
+            throw new IllegalArgumentException("Invalid state without current round");
+        }
+
+        if (currentRound != null && roundNumber != currentRound.getRoundNumber()) {
+            throw new IllegalArgumentException("Game and round numbers do not match");
+        }
+
+        Game game = new Game(players, teams, random, targetScore);
+
+        if (teamScores.size() != teams.size()) {
+            throw new IllegalArgumentException("Invalid team scores");
+        }
+
+        for (Team team : teams) {
+            Integer score = teamScores.get(team.getId());
+
+            if (score == null) {
+                throw new IllegalArgumentException("Missing score for team " + team.getId());
+            }
+
+            game.scoreBoard.addPoints(team, score);
+        }
+
+        if (winningTeamId != null) {
+            Team restoredWinner = teams.stream().filter(team -> team.getId() == winningTeamId).findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown winning team"));
+
+            game.winningTeam = restoredWinner;
+        }
+
+        game.currentRound = currentRound;
+        game.currentRoundResultsApplied = currentRoundResultsApplied;
+        game.currentRoundEventsApplied = currentRoundEventsApplied;
+        game.roundNumber = roundNumber;
+
+        for (GameEvent event : events) {
+            game.eventLog.add(event);
+        }
+
+        return game;
+    }
+
 }

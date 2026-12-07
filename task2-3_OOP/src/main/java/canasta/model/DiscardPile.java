@@ -175,4 +175,27 @@ public class DiscardPile {
     public boolean isTopCardWild() {
         return !cards.isEmpty() && getTopCard().isWild();
     }
+
+    /**
+     * Восстанавливает стопку сброса из сохранённого состояния.
+     *
+     * @param cards карты в порядке от нижней к верхней
+     * @param frozen состояние заморозки
+     * @return восстановленная стопка сброса
+     */
+    public static DiscardPile restore(List<Card> cards, boolean frozen) {
+        if (cards == null) {
+            throw new IllegalArgumentException("Cards cannot be null");
+        }
+
+        if (cards.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Cards cannot contain null");
+        }
+
+        DiscardPile pile = new DiscardPile();
+        pile.cards.addAll(cards);
+        pile.frozen = frozen;
+
+        return pile;
+    }
 }

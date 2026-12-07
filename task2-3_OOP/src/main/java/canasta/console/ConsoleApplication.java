@@ -1,12 +1,16 @@
 package canasta.console;
 
 import canasta.game.Game;
+import canasta.model.GameRandom;
 import canasta.model.Player;
 import canasta.model.Team;
+import canasta.persistence.GameSaveService;
+import canasta.persistence.TournamentSaveService;
 import canasta.simulation.TournamentSimulator;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Random;
 import java.util.Scanner;
 
 /**
@@ -38,27 +42,57 @@ public class ConsoleApplication {
         this.scanner = scanner;
     }
 
+    /**
+     * Запускает консольное приложение Canasta.
+     *
+     * Предлагает пользователю выбрать режим работы:
+     * начать новую игру, загрузить ранее сохранённую игру
+     * или провести турнир ботов.
+     *
+     * При выборе загрузки восстанавливает состояние игры из JSON-файла.
+     * При создании новой игры запрашивает seed генератора случайных чисел,
+     * создаёт игроков, команды и новый объект игры.
+     *
+     * После выбора режима передаёт созданную или загруженную игру
+     * в консольный контроллер для дальнейшего управления.
+     */
     public void run() {
         System.out.println("          КАНАСТА");
         System.out.println();
-        System.out.println("1. Начать обычную игру");
-        System.out.println("2. Провести турнир ботов (1000 партий)");
+        System.out.println("1. Начать новую игру");
+        System.out.println("2. Загрузить сохранённую игру");
+        System.out.println("3. Провести турнир ботов (1000 партий)");
         System.out.println();
 
         int choice = readMenuChoice();
 
-        if (choice == 2) {
+        if (choice == 3) {
             runTournament();
-
             return;
         }
 
-        long seed = readSeed();
+        Game game;
 
-        List<Player> players = createPlayers();
-        List<Team> teams = createTeams(players);
+        if (choice == 2) {
+            GameSaveService saveService = new GameSaveService();
+            Path savePath = Path.of("saves", "canasta-save.json");
 
-        Game game = new Game(players, teams, new Random(seed));
+            try {
+                game = saveService.load(savePath);
+                System.out.println("Игра успешно загружена!");
+            } catch (IOException | IllegalArgumentException exception) {
+                System.out.println("Не удалось загрузить игру: " + exception.getMessage());
+                return;
+            }
+        } else {
+            long seed = readSeed();
+
+            List<Player> players = createPlayers();
+            List<Team> teams = createTeams(players);
+
+            GameRandom random = new GameRandom(seed);
+            game = new Game(players, teams, random);
+        }
 
         ConsoleController controller = new ConsoleController(scanner, new ConsoleRenderer());
 
@@ -76,16 +110,17 @@ public class ConsoleApplication {
 
             String input = scanner.nextLine().trim();
 
-            if (input.equals("1") || input.equals("2")) {
+            if (input.equals("1") || input.equals("2") || input.equals("3")) {
                 return Integer.parseInt(input);
             }
 
-            System.out.println("Введите 1 или 2");
+            System.out.println("Введите 1, 2 или 3");
         }
     }
 
     /**
-     * Запускает турнир между стратегиями ботов и отображает его результаты.
+     * Запускает турнир между стратегиями ботов,
+     * отображает его результаты и сохраняет все партии в JSON.
      */
     private void runTournament() {
         long seed = readSeed();
@@ -96,6 +131,15 @@ public class ConsoleApplication {
 
         ConsoleRenderer renderer = new ConsoleRenderer();
         renderer.displayTournamentResult(result, seed);
+
+        TournamentSaveService saveService = new TournamentSaveService();
+
+        try {
+            saveService.save(result, seed, Path.of("saves", "tournament-results.json"));
+            System.out.println("\nРезультаты турнира успешно сохранены!");
+        } catch (IOException exception) {
+            throw new IllegalStateException("Не удалось сохранить результаты турнира", exception);
+        }
     }
 
     /**

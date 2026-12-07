@@ -1,0 +1,1165 @@
+{
+  "players" : [ {
+    "id" : 1,
+    "name" : "Север",
+    "hand" : [ {
+      "id" : 30,
+      "rank" : "JACK",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 96,
+      "rank" : "ACE",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 83,
+      "rank" : "JACK",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 75,
+      "rank" : "NINE",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 14,
+      "rank" : "SEVEN",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 9,
+      "rank" : "SIX",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 23,
+      "rank" : "NINE",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    } ]
+  }, {
+    "id" : 2,
+    "name" : "Восток",
+    "hand" : [ {
+      "id" : 60,
+      "rank" : "FIVE",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 45,
+      "rank" : "TWO",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 24,
+      "rank" : "TEN",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 21,
+      "rank" : "NINE",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 68,
+      "rank" : "SEVEN",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 32,
+      "rank" : "QUEEN",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 12,
+      "rank" : "SEVEN",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 16,
+      "rank" : "EIGHT",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 107,
+      "rank" : "JOKER",
+      "suit" : null,
+      "jokerColor" : "BLACK"
+    }, {
+      "id" : 18,
+      "rank" : "EIGHT",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 54,
+      "rank" : "FOUR",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    } ]
+  }, {
+    "id" : 3,
+    "name" : "Юг",
+    "hand" : [ {
+      "id" : 38,
+      "rank" : "KING",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 22,
+      "rank" : "NINE",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 29,
+      "rank" : "JACK",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 4,
+      "rank" : "FIVE",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 58,
+      "rank" : "FIVE",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 101,
+      "rank" : "TWO",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    }, {
+      "id" : 37,
+      "rank" : "KING",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 39,
+      "rank" : "KING",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    }, {
+      "id" : 71,
+      "rank" : "EIGHT",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 92,
+      "rank" : "KING",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 94,
+      "rank" : "ACE",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    } ]
+  }, {
+    "id" : 4,
+    "name" : "Запад",
+    "hand" : [ {
+      "id" : 43,
+      "rank" : "ACE",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    }, {
+      "id" : 100,
+      "rank" : "TWO",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 67,
+      "rank" : "SEVEN",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 7,
+      "rank" : "FIVE",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    }, {
+      "id" : 15,
+      "rank" : "SEVEN",
+      "suit" : "SPADES",
+      "jokerColor" : null
+    }, {
+      "id" : 0,
+      "rank" : "FOUR",
+      "suit" : "HEARTS",
+      "jokerColor" : null
+    }, {
+      "id" : 34,
+      "rank" : "QUEEN",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 56,
+      "rank" : "FOUR",
+      "suit" : "CLUBS",
+      "jokerColor" : null
+    }, {
+      "id" : 99,
+      "rank" : "TWO",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 95,
+      "rank" : "ACE",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    }, {
+      "id" : 91,
+      "rank" : "KING",
+      "suit" : "DIAMONDS",
+      "jokerColor" : null
+    } ]
+  } ],
+  "teams" : [ {
+    "id" : 1,
+    "playerIds" : [ 1, 3 ]
+  }, {
+    "id" : 2,
+    "playerIds" : [ 2, 4 ]
+  } ],
+  "targetScore" : 5000,
+  "roundNumber" : 1,
+  "teamScores" : {
+    "1" : 0,
+    "2" : 0
+  },
+  "winningTeamId" : null,
+  "currentRoundResultsApplied" : false,
+  "currentRoundEventsApplied" : false,
+  "randomState" : 45584773511866,
+  "currentRound" : {
+    "roundNumber" : 1,
+    "turnNumber" : 1,
+    "consecutivePasses" : 0,
+    "currentPlayerIndex" : 1,
+    "status" : "IN_PROGRESS",
+    "hasDrawnThisTurn" : false,
+    "deck" : {
+      "cards" : [ {
+        "id" : 57,
+        "rank" : "FOUR",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 42,
+        "rank" : "ACE",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 49,
+        "rank" : "THREE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 64,
+        "rank" : "SIX",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 62,
+        "rank" : "SIX",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 50,
+        "rank" : "THREE",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 27,
+        "rank" : "TEN",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 51,
+        "rank" : "THREE",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 106,
+        "rank" : "JOKER",
+        "suit" : null,
+        "jokerColor" : "RED"
+      }, {
+        "id" : 104,
+        "rank" : "THREE",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 11,
+        "rank" : "SIX",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 61,
+        "rank" : "FIVE",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 77,
+        "rank" : "NINE",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 2,
+        "rank" : "FOUR",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 52,
+        "rank" : "JOKER",
+        "suit" : null,
+        "jokerColor" : "RED"
+      }, {
+        "id" : 5,
+        "rank" : "FIVE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 40,
+        "rank" : "ACE",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 47,
+        "rank" : "TWO",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 78,
+        "rank" : "TEN",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 85,
+        "rank" : "JACK",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 53,
+        "rank" : "JOKER",
+        "suit" : null,
+        "jokerColor" : "BLACK"
+      }, {
+        "id" : 89,
+        "rank" : "QUEEN",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 81,
+        "rank" : "TEN",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 6,
+        "rank" : "FIVE",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 10,
+        "rank" : "SIX",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 26,
+        "rank" : "TEN",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 79,
+        "rank" : "TEN",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 36,
+        "rank" : "KING",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 66,
+        "rank" : "SEVEN",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 80,
+        "rank" : "TEN",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 98,
+        "rank" : "TWO",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 82,
+        "rank" : "JACK",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 86,
+        "rank" : "QUEEN",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 93,
+        "rank" : "KING",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 84,
+        "rank" : "JACK",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 28,
+        "rank" : "JACK",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 8,
+        "rank" : "SIX",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 76,
+        "rank" : "NINE",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 63,
+        "rank" : "SIX",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 33,
+        "rank" : "QUEEN",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 97,
+        "rank" : "ACE",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 13,
+        "rank" : "SEVEN",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 74,
+        "rank" : "NINE",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 55,
+        "rank" : "FOUR",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 20,
+        "rank" : "NINE",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 73,
+        "rank" : "EIGHT",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 35,
+        "rank" : "QUEEN",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 65,
+        "rank" : "SIX",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 1,
+        "rank" : "FOUR",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 25,
+        "rank" : "TEN",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 59,
+        "rank" : "FIVE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 70,
+        "rank" : "EIGHT",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 41,
+        "rank" : "ACE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 31,
+        "rank" : "JACK",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 3,
+        "rank" : "FOUR",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      }, {
+        "id" : 46,
+        "rank" : "TWO",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 88,
+        "rank" : "QUEEN",
+        "suit" : "CLUBS",
+        "jokerColor" : null
+      }, {
+        "id" : 90,
+        "rank" : "KING",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 69,
+        "rank" : "SEVEN",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      } ]
+    },
+    "discardPile" : {
+      "cards" : [ {
+        "id" : 87,
+        "rank" : "QUEEN",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      }, {
+        "id" : 105,
+        "rank" : "THREE",
+        "suit" : "SPADES",
+        "jokerColor" : null
+      } ],
+      "frozen" : true
+    },
+    "redThrees" : {
+      "3" : [ {
+        "id" : 48,
+        "rank" : "THREE",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      }, {
+        "id" : 102,
+        "rank" : "THREE",
+        "suit" : "HEARTS",
+        "jokerColor" : null
+      } ],
+      "2" : [ ],
+      "1" : [ {
+        "id" : 103,
+        "rank" : "THREE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      } ],
+      "4" : [ ]
+    },
+    "melds" : {
+      "1" : [ {
+        "rank" : "EIGHT",
+        "cards" : [ {
+          "id" : 17,
+          "rank" : "EIGHT",
+          "suit" : "DIAMONDS",
+          "jokerColor" : null
+        }, {
+          "id" : 72,
+          "rank" : "EIGHT",
+          "suit" : "CLUBS",
+          "jokerColor" : null
+        }, {
+          "id" : 19,
+          "rank" : "EIGHT",
+          "suit" : "SPADES",
+          "jokerColor" : null
+        }, {
+          "id" : 44,
+          "rank" : "TWO",
+          "suit" : "HEARTS",
+          "jokerColor" : null
+        } ]
+      } ],
+      "2" : [ ]
+    },
+    "roundResults" : {
+      "1" : 0,
+      "2" : 0
+    },
+    "teamScoresAtStart" : {
+      "1" : 0,
+      "2" : 0
+    },
+    "teamsWithInitialMeld" : [ 1 ],
+    "events" : [ {
+      "type" : "ROUND_STARTED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : null,
+      "teamId" : null,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Раунд начался"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 30 ],
+      "rank" : "JACK",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 60 ],
+      "rank" : "FIVE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 38 ],
+      "rank" : "KING",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 43 ],
+      "rank" : "ACE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 96 ],
+      "rank" : "ACE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 45 ],
+      "rank" : "TWO",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 22 ],
+      "rank" : "NINE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 100 ],
+      "rank" : "TWO",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "RED_THREE_SET_ASIDE",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 103 ],
+      "rank" : "THREE",
+      "points" : null,
+      "description" : "Красная тройка отложена при раздаче"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 19 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 24 ],
+      "rank" : "TEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "RED_THREE_SET_ASIDE",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 48 ],
+      "rank" : "THREE",
+      "points" : null,
+      "description" : "Красная тройка отложена при раздаче"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 29 ],
+      "rank" : "JACK",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 67 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 83 ],
+      "rank" : "JACK",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 21 ],
+      "rank" : "NINE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 4 ],
+      "rank" : "FIVE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 7 ],
+      "rank" : "FIVE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 75 ],
+      "rank" : "NINE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 68 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 58 ],
+      "rank" : "FIVE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 15 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 14 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 32 ],
+      "rank" : "QUEEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 101 ],
+      "rank" : "TWO",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 0 ],
+      "rank" : "FOUR",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 9 ],
+      "rank" : "SIX",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 12 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 37 ],
+      "rank" : "KING",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 34 ],
+      "rank" : "QUEEN",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 17 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 16 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 39 ],
+      "rank" : "KING",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 56 ],
+      "rank" : "FOUR",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 44 ],
+      "rank" : "TWO",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 107 ],
+      "rank" : "JOKER",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 71 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 99 ],
+      "rank" : "TWO",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 23 ],
+      "rank" : "NINE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 18 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "RED_THREE_SET_ASIDE",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 102 ],
+      "rank" : "THREE",
+      "points" : null,
+      "description" : "Красная тройка отложена при раздаче"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 92 ],
+      "rank" : "KING",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 95 ],
+      "rank" : "ACE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 72 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 54 ],
+      "rank" : "FOUR",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ 94 ],
+      "rank" : "ACE",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "CARD_DEALT",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 4,
+      "teamId" : 2,
+      "cardIds" : [ 91 ],
+      "rank" : "KING",
+      "points" : null,
+      "description" : "Карта выдана игроку"
+    }, {
+      "type" : "DISCARD_PILE_PREPARED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : null,
+      "teamId" : null,
+      "cardIds" : [ 87 ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Начальная стопка сброса подготовлена"
+    }, {
+      "type" : "TURN_STARTED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Начался первый ход"
+    }, {
+      "type" : "CARD_DRAWN",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 105 ],
+      "rank" : "THREE",
+      "points" : null,
+      "description" : "Игрок взял карту из прикупа"
+    }, {
+      "type" : "MELD_CREATED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 17, 72, 19, 44 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Игрок создал комбинацию"
+    }, {
+      "type" : "CARD_DISCARDED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ 105 ],
+      "rank" : "THREE",
+      "points" : null,
+      "description" : "Игрок сбросил карту"
+    }, {
+      "type" : "TURN_ENDED",
+      "roundNumber" : 1,
+      "turnNumber" : 0,
+      "playerId" : 1,
+      "teamId" : 1,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Ход игрока завершён"
+    }, {
+      "type" : "TURN_STARTED",
+      "roundNumber" : 1,
+      "turnNumber" : 1,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Начался ход игрока"
+    } ]
+  },
+  "events" : [ ]
+}

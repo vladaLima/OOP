@@ -1410,4 +1410,202 @@ public class Round {
         return false;
     }
 
+    /**
+     * Возвращает номер текущего хода.
+     */
+    public int getTurnNumber() {
+        return turnNumber;
+    }
+
+    /**
+     * Возвращает количество последовательных пропусков.
+     */
+    public int getConsecutivePasses() {
+        return consecutivePasses;
+    }
+
+    /**
+     * Возвращает индекс текущего игрока.
+     */
+    public int getCurrentPlayerIndex() {
+        return currentPlayerIndex;
+    }
+
+    /**
+     * Проверяет, взял ли игрок карту в текущем ходу.
+     */
+    public boolean hasDrawnThisTurn() {
+        return hasDrawnThisTurn;
+    }
+
+    /**
+     * Возвращает колоду.
+     */
+    public Deck getDeck() {
+        return deck;
+    }
+
+    /**
+     * Возвращает стопку сброса.
+     */
+    public DiscardPile getDiscardPile() {
+        return discardPile;
+    }
+
+    /**
+     * Возвращает отложенные красные тройки игроков.
+     */
+    public Map<Player, List<Card>> getRedThrees() {
+        Map<Player, List<Card>> result = new HashMap<>();
+
+        redThrees.forEach((player, cards) -> result.put(player, List.copyOf(cards)));
+
+        return Map.copyOf(result);
+    }
+
+    /**
+     * Возвращает комбинации всех команд.
+     */
+    public Map<Team, List<Meld>> getAllMelds() {
+        Map<Team, List<Meld>> result = new HashMap<>();
+
+        melds.forEach((team, teamMelds) -> result.put(team, List.copyOf(teamMelds)));
+
+        return Map.copyOf(result);
+    }
+
+    /**
+     * Возвращает промежуточные или итоговые результаты раунда.
+     */
+    public Map<Team, Integer> getRoundResultsForSave() {
+        return Map.copyOf(roundResults);
+    }
+
+    /**
+     * Возвращает очки команд на начало раунда.
+     */
+    public Map<Team, Integer> getTeamScoresAtStart() {
+        return teamScoresAtStart;
+    }
+
+    /**
+     * Возвращает команды, выполнившие первоначальный выход.
+     */
+    public Set<Team> getTeamsWithInitialMeld() {
+        return Set.copyOf(teamsWithInitialMeld);
+    }
+
+
+    /**
+     * Восстанавливает раунд из сохранённого состояния.
+     *
+     * @param players игроки в порядке ходов
+     * @param teams команды
+     * @param teamScoresAtStart очки команд на начало раунда
+     * @param deck восстановленная колода
+     * @param discardPile восстановленная стопка сброса
+     * @param redThrees отложенные красные тройки игроков
+     * @param melds комбинации команд
+     * @param hasDrawnThisTurn признак взятия карты в текущем ходу
+     * @param roundResults результаты раунда
+     * @param teamsWithInitialMeld команды, выполнившие первоначальный выход
+     * @param roundNumber номер раунда
+     * @param turnNumber номер хода
+     * @param consecutivePasses количество последовательных пропусков
+     * @param currentPlayerIndex индекс текущего игрока
+     * @param status состояние раунда
+     * @param events события раунда
+     * @return восстановленный раунд
+     */
+    public static Round restore(
+            List<Player> players,
+            List<Team> teams,
+            Map<Team, Integer> teamScoresAtStart,
+            Deck deck,
+            DiscardPile discardPile,
+            Map<Player, List<Card>> redThrees,
+            Map<Team, List<Meld>> melds,
+            boolean hasDrawnThisTurn,
+            Map<Team, Integer> roundResults,
+            Set<Team> teamsWithInitialMeld,
+            int roundNumber,
+            int turnNumber,
+            int consecutivePasses,
+            int currentPlayerIndex,
+            RoundStatus status,
+            List<GameEvent> events
+    ) {
+        if (redThrees == null || melds == null || roundResults == null || teamsWithInitialMeld == null || events == null) {
+            throw new IllegalArgumentException("Restored collections cannot be null");
+        }
+
+        if (roundNumber <= 0 || turnNumber < 0 || consecutivePasses < 0) {
+            throw new IllegalArgumentException("Invalid round state");
+        }
+
+        if (currentPlayerIndex < 0 || currentPlayerIndex >= 4) {
+            throw new IllegalArgumentException("Invalid current player index");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException("Round status cannot be null");
+        }
+
+        Round round = new Round(players, teams, teamScoresAtStart, deck, discardPile);
+
+        if (redThrees.size() != players.size() || players.stream().anyMatch(player -> !redThrees.containsKey(player))) {
+            throw new IllegalArgumentException("Invalid red threes data");
+        }
+
+        if (melds.size() != teams.size() || teams.stream().anyMatch(team -> !melds.containsKey(team))) {
+            throw new IllegalArgumentException("Invalid melds data");
+        }
+
+        if (roundResults.size() != teams.size() || teams.stream().anyMatch(team -> !roundResults.containsKey(team))) {
+            throw new IllegalArgumentException("Invalid round results");
+        }
+
+        if (teamsWithInitialMeld.stream().anyMatch(team -> !teams.contains(team))) {
+            throw new IllegalArgumentException("Unknown team in initial meld data");
+        }
+
+        for (Player player : players) {
+            List<Card> cards = redThrees.get(player);
+
+            if (cards == null || cards.stream().anyMatch(Objects::isNull)) {
+                throw new IllegalArgumentException("Invalid red threes cards");
+            }
+
+            round.redThrees.get(player).addAll(cards);
+        }
+
+        for (Team team : teams) {
+            List<Meld> teamMelds = melds.get(team);
+            Integer result = roundResults.get(team);
+
+            if (teamMelds == null || teamMelds.stream().anyMatch(Objects::isNull) || result == null) {
+                throw new IllegalArgumentException("Invalid team data");
+            }
+
+            round.melds.get(team).addAll(teamMelds);
+            round.roundResults.put(team, result);
+        }
+
+        round.teamsWithInitialMeld.addAll(teamsWithInitialMeld);
+
+        round.hasDrawnThisTurn = hasDrawnThisTurn;
+        round.roundNumber = roundNumber;
+        round.turnNumber = turnNumber;
+        round.consecutivePasses = consecutivePasses;
+        round.currentPlayerIndex = currentPlayerIndex;
+        round.status = status;
+
+        for (GameEvent event : events) {
+            round.eventLog.add(event);
+        }
+
+        return round;
+    }
+
+
 }

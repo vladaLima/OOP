@@ -157,5 +157,27 @@ public class Player {
         return Objects.hash(id);
     }
 
+    /**
+     * Восстанавливает игрока из сохранённых данных.
+     *
+     * @param id идентификатор игрока
+     * @param name имя игрока
+     * @param hand карты на руке
+     * @return восстановленный игрок
+     */
+    public static Player restore(int id, String name, List<Card> hand) {
+        if (hand == null) {
+            throw new IllegalArgumentException("Hand cannot be null");
+        }
+
+        Player player = new Player(id, name);
+
+        for (Card card : hand) {
+            player.addCard(card);
+        }
+
+        return player;
+    }
+
 
 }
