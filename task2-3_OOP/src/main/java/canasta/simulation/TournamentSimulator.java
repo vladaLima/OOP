@@ -7,8 +7,6 @@ import canasta.game.Game;
 import canasta.model.GameRandom;
 import canasta.model.Player;
 import canasta.model.Team;
-import canasta.persistence.GameSaveMapper;
-import canasta.persistence.dto.GameData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +28,7 @@ public class TournamentSimulator {
 
     /**
      * Проводит заданное количество партий между осторожной и агрессивной стратегиями параллельно
-     * и собирает статистику вместе с состояниями партий.
+     * и собирает итоговую статистику побед.
      *
      * @param gamesCount количество партий турнира
      * @param seed начальное значение для генерации случайных чисел
@@ -50,7 +48,7 @@ public class TournamentSimulator {
             gameSeeds.add(tournamentRandom.nextLong());
         }
 
-        List<Callable<SingleGameResult>> tasks = new ArrayList<>();
+        List<Callable<Boolean>> tasks = new ArrayList<>();
 
         // Создаём отдельную задачу для каждой партии турнира
         for (int i = 0; i < gamesCount; i++) {
@@ -67,18 +65,14 @@ public class TournamentSimulator {
         long conservativeWins = 0;
         long aggressiveWins = 0;
 
-        List<GameData> games = new ArrayList<>();
-
         try (ExecutorService executor = Executors.newFixedThreadPool(threadCount)) {
-            // Запускаем все задачи и получаем результаты в порядке их добавления
-            List<Future<SingleGameResult>> results = executor.invokeAll(tasks);
+            // Запускаем все задачи и получаем только результат победы каждой партии
+            List<Future<Boolean>> results = executor.invokeAll(tasks);
 
-            for (Future<SingleGameResult> future : results) {
-                SingleGameResult result = future.get();
+            for (Future<Boolean> future : results) {
+                boolean conservativeWon = future.get();
 
-                games.add(result.gameData());
-
-                if (result.conservativeWon()) {
+                if (conservativeWon) {
                     conservativeWins++;
                 } else {
                     aggressiveWins++;
@@ -93,13 +87,12 @@ public class TournamentSimulator {
             throw new IllegalStateException("Tournament game failed", e.getCause());
         }
 
-        // Возвращаем статистику турнира и состояния всех партий
-        return new TournamentResult(gamesCount, conservativeWins, aggressiveWins, games);
+        // Возвращаем статистику турнира по всем партиям.
+        return new TournamentResult(gamesCount, conservativeWins, aggressiveWins);
     }
 
     /**
-     * Проводит одну отдельную партию турнира и преобразует её
-     * завершённое состояние в объект GameData.
+     * Проводит одну отдельную партию турнира и определяет победившую стратегию.
      *
      * Для каждой партии создаются отдельные игроки, команды, стратегии, симулятор и генератор случайных чисел.
      *
@@ -115,9 +108,9 @@ public class TournamentSimulator {
      *
      * @param gameIndex порядковый номер партии
      * @param seed индивидуальный seed партии
-     * @return результат партии и её сохранённое состояние
+     * @return true, если победила осторожная стратегия; иначе false
      */
-    private SingleGameResult simulateSingleGame(int gameIndex, long seed) {
+    private boolean simulateSingleGame(int gameIndex, long seed) {
         Player north = new Player(0, "Север");
         Player east = new Player(1, "Восток");
         Player south = new Player(2, "Юг");
@@ -156,25 +149,18 @@ public class TournamentSimulator {
 
         boolean conservativeWon = strategies.get(winningTeam) == conservativeStrategy;
 
-        // Преобразуем завершённую игру в DTO для последующего сохранения
-        GameData gameData = GameSaveMapper.toGameData(game);
-
-        return new SingleGameResult(gameData, conservativeWon);
+        return conservativeWon;
     }
 
 
     /**
-     * Хранит итоговую статистику турнира и состояния всех сыгранных партий.
+     * Хранит только итоговую статистику турнира за все партии.
      *
      * @param gamesCount общее количество партий
      * @param conservativeWins количество побед осторожной стратегии
      * @param aggressiveWins количество побед агрессивной стратегии
-     * @param games сохранённые состояния завершённых партий
      */
-    public record TournamentResult(int gamesCount, long conservativeWins, long aggressiveWins, List<GameData> games) {
-        public TournamentResult {
-            games = List.copyOf(games);
-        }
+    public record TournamentResult(int gamesCount, long conservativeWins, long aggressiveWins) {
 
         /**
          * Возвращает долю побед осторожной стратегии в процентах.
@@ -195,11 +181,4 @@ public class TournamentSimulator {
         }
     }
 
-    /**
-     * Хранит результат одной партии турнира.
-     *
-     * @param gameData сохранённое состояние завершённой партии
-     * @param conservativeWon победила ли осторожная стратегия
-     */
-    private record SingleGameResult(GameData gameData, boolean conservativeWon) {}
 }

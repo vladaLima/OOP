@@ -4,6 +4,9 @@ import canasta.event.EventLog;
 import canasta.event.EventType;
 import canasta.event.GameEvent;
 import canasta.model.*;
+import canasta.replay.ActionLog;
+import canasta.replay.ActionType;
+import canasta.replay.GameAction;
 
 import java.util.*;
 
@@ -28,6 +31,8 @@ public class Round {
     private final Set<Team> teamsWithInitialMeld;
 
     private final EventLog eventLog;
+    private final ActionLog actionLog;
+
     private int roundNumber = 1;
     private int turnNumber;
 
@@ -45,8 +50,8 @@ public class Round {
      * @param teamScoresAtStart суммарные очки команд к началу раунда
      * @param random генератор случайных чисел
      */
-    public Round(List<Player> players, List<Team> teams, Map<Team, Integer> teamScoresAtStart, Random random) {
-        this(players, teams, teamScoresAtStart, createDeck(random), new DiscardPile());
+    public Round(List<Player> players, List<Team> teams, Map<Team, Integer> teamScoresAtStart, Random random, ActionLog actionLog) {
+        this(players, teams, teamScoresAtStart, createDeck(random), new DiscardPile(), actionLog);
     }
 
     /**
@@ -54,6 +59,21 @@ public class Round {
      * Используется для воспроизводимой подготовки игровых ситуаций.
      */
     Round(List<Player> players, List<Team> teams, Map<Team, Integer> teamScoresAtStart, Deck deck, DiscardPile discardPile) {
+        this(players, teams, teamScoresAtStart, deck, discardPile, new ActionLog());
+    }
+
+    /**
+     * Создаёт раунд с заранее подготовленными колодой, стопкой сброса и журналом действий.
+     *
+     * @param players игроки в порядке ходов
+     * @param teams команды
+     * @param teamScoresAtStart очки команд на начало раунда
+     * @param deck подготовленная колода
+     * @param discardPile подготовленная стопка сброса
+     * @param actionLog общий журнал действий партии
+     * @throws IllegalArgumentException если один из обязательных аргументов равен null
+     */
+    Round(List<Player> players, List<Team> teams, Map<Team, Integer> teamScoresAtStart, Deck deck, DiscardPile discardPile, ActionLog actionLog) {
         if (players == null || players.size() != 4) {
             throw new IllegalArgumentException("A round must have exactly four players");
         }
@@ -94,6 +114,10 @@ public class Round {
             throw new IllegalArgumentException("Deck and discard pile cannot be null");
         }
 
+        if (actionLog == null) {
+            throw new IllegalArgumentException("Action log cannot be null");
+        }
+
         this.players = List.copyOf(players);
         this.teams = List.copyOf(teams);
         this.teamScoresAtStart = Map.copyOf(teamScoresAtStart);
@@ -102,6 +126,7 @@ public class Round {
         this.discardPile = discardPile;
         this.turnNumber = 0;
         this.eventLog = new EventLog();
+        this.actionLog = actionLog;
         this.melds = new HashMap<>();
 
         for (Team team : teams) {
@@ -167,6 +192,32 @@ public class Round {
         List<Integer> cardIds = cards == null ? List.of() : cards.stream().map(Card::getId).toList();
 
         eventLog.add(new GameEvent(type, roundNumber, turnNumber, player == null ? null : player.getId(), team == null ? null : team.getId(), cardIds, rank, points, description));
+    }
+
+    /**
+     * Записывает успешно выполненное действие игрока в общий журнал партии.
+     *
+     * Карты сохраняются в виде их уникальных идентификаторов, чтобы действие
+     * можно было однозначно восстановить при повторном воспроизведении партии.
+     *
+     * @param type тип выполненного действия
+     * @param player игрок, выполнивший действие
+     * @param cards карты, участвующие в действии; может быть null
+     * @param rank достоинство комбинации; может быть null
+     * @param existingMeldCardIds идентификаторы карт существующей комбинации,
+     *                            к которой добавляются новые карты; может быть null
+     * @throws IllegalArgumentException если тип действия или игрок равен null
+     */
+    private void recordAction(ActionType type, Player player, List<Card> cards, Rank rank, List<Integer> existingMeldCardIds) {
+        if (type == null || player == null) {
+            throw new IllegalArgumentException("Action type and player cannot be null");
+        }
+
+        List<Integer> cardIds = cards == null ? List.of() : cards.stream().map(Card::getId).toList();
+
+        List<Integer> meldCardIds = existingMeldCardIds == null ? List.of() : List.copyOf(existingMeldCardIds);
+
+        actionLog.add(new GameAction(type, roundNumber, player.getId(), cardIds, rank, meldCardIds));
     }
 
     /**
@@ -383,6 +434,7 @@ public class Round {
 
             consecutivePasses++;
             hasDrawnThisTurn = false;
+            recordAction(ActionType.PASS_TURN, player, null, null, null);
             recordEvent(EventType.TURN_PASSED, player, findTeamOfPlayer(player), null, null, null, "Игрок пропустил ход: прикуп пуст и стопку сброса взять нельзя");
 
             if (consecutivePasses == players.size()) {
@@ -410,6 +462,7 @@ public class Round {
             if (deck.isEmpty()) {
                 hasDrawnThisTurn = false;
                 consecutivePasses++;
+                recordAction(ActionType.PASS_TURN, player, null, null, null);
 
                 recordEvent(EventType.TURN_PASSED, player, findTeamOfPlayer(player), null, null, null, "Игрок пропустил ход: после красной тройки в прикупе не осталось карт");
 
@@ -437,6 +490,7 @@ public class Round {
         player.addCard(card);
         recordEvent(EventType.CARD_DRAWN, player, findTeamOfPlayer(player), List.of(card), card.getRank(), null, "Игрок взял карту из прикупа");
         hasDrawnThisTurn = true;
+        recordAction(ActionType.DRAW_FROM_DECK, player, null, null, null);
     }
 
     /**
@@ -792,6 +846,8 @@ public class Round {
             recordEvent(EventType.MELD_CREATED, player, team, newMeld.getCards(), meldRank, null, "Создана комбинация с верхней картой сброса");
         }
 
+        recordAction(ActionType.TAKE_DISCARD_PILE, player, useExistingMeld ? null : cardsForMeld, meldRank, useExistingMeld ? oldMeld.getCards().stream().map(Card::getId).toList() : null);
+
         hasDrawnThisTurn = true;
         consecutivePasses = 0;
 
@@ -847,6 +903,7 @@ public class Round {
         player.removeCard(card);
         discardPile.addCard(card);
         recordEvent(EventType.CARD_DISCARDED, player, team, List.of(card), card.getRank(), null, "Игрок сбросил карту");
+        recordAction(ActionType.DISCARD_CARD, player, List.of(card), null, null);
 
         hasDrawnThisTurn = false;
 
@@ -1055,6 +1112,7 @@ public class Round {
 
         for (Meld meld : newMelds) {
             recordEvent(EventType.MELD_CREATED, player, team, meld.getCards(), meld.getRank(), null, "Игрок создал комбинацию");
+            recordAction(ActionType.CREATE_MELD, player, meld.getCards(), meld.getRank(), null);
         }
 
         if (player.isHandEmpty()) {
@@ -1100,26 +1158,11 @@ public class Round {
             player.removeCard(card);
         }
 
-        recordEvent(
-                EventType.CARDS_ADDED_TO_MELD,
-                player,
-                team,
-                cardsToAdd,
-                updatedMeld.getRank(),
-                null,
-                "Игрок добавил карты в существующую комбинацию"
-        );
+        recordEvent(EventType.CARDS_ADDED_TO_MELD, player, team, cardsToAdd, updatedMeld.getRank(), null, "Игрок добавил карты в существующую комбинацию");
+        recordAction(ActionType.ADD_CARDS_TO_MELD, player, cardsToAdd, updatedMeld.getRank(), meld.getCards().stream().map(Card::getId).toList());
 
         if (player.isHandEmpty()) {
-            recordEvent(
-                    EventType.PLAYER_WENT_OUT,
-                    player,
-                    team,
-                    null,
-                    null,
-                    null,
-                    "Игрок вышел из раунда"
-            );
+            recordEvent(EventType.PLAYER_WENT_OUT, player, team, null, null, null, "Игрок вышел из раунда");
 
             finishRound(team);
         }
@@ -1535,6 +1578,40 @@ public class Round {
             RoundStatus status,
             List<GameEvent> events
     ) {
+        return restore(players, teams, teamScoresAtStart, deck, discardPile, redThrees,
+                melds, hasDrawnThisTurn, roundResults, teamsWithInitialMeld, roundNumber,
+                turnNumber, consecutivePasses, currentPlayerIndex, status, events, new ActionLog());
+    }
+
+    /**
+     * Восстанавливает раунд из сохранённого состояния вместе с общим журналом действий.
+     *
+     * @param actionLog журнал действий партии
+     * @return восстановленный раунд
+     */
+    public static Round restore(
+            List<Player> players,
+            List<Team> teams,
+            Map<Team, Integer> teamScoresAtStart,
+            Deck deck,
+            DiscardPile discardPile,
+            Map<Player, List<Card>> redThrees,
+            Map<Team, List<Meld>> melds,
+            boolean hasDrawnThisTurn,
+            Map<Team, Integer> roundResults,
+            Set<Team> teamsWithInitialMeld,
+            int roundNumber,
+            int turnNumber,
+            int consecutivePasses,
+            int currentPlayerIndex,
+            RoundStatus status,
+            List<GameEvent> events,
+            ActionLog actionLog
+    ) {
+        if (actionLog == null) {
+            throw new IllegalArgumentException("Action log cannot be null");
+        }
+
         if (redThrees == null || melds == null || roundResults == null || teamsWithInitialMeld == null || events == null) {
             throw new IllegalArgumentException("Restored collections cannot be null");
         }
@@ -1551,7 +1628,7 @@ public class Round {
             throw new IllegalArgumentException("Round status cannot be null");
         }
 
-        Round round = new Round(players, teams, teamScoresAtStart, deck, discardPile);
+        Round round = new Round(players, teams, teamScoresAtStart, deck, discardPile, actionLog);
 
         if (redThrees.size() != players.size() || players.stream().anyMatch(player -> !redThrees.containsKey(player))) {
             throw new IllegalArgumentException("Invalid red threes data");
@@ -1606,6 +1683,4 @@ public class Round {
 
         return round;
     }
-
-
 }

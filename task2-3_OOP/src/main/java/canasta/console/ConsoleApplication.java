@@ -5,7 +5,6 @@ import canasta.model.GameRandom;
 import canasta.model.Player;
 import canasta.model.Team;
 import canasta.persistence.GameSaveService;
-import canasta.persistence.TournamentSaveService;
 import canasta.simulation.TournamentSimulator;
 
 import java.io.IOException;
@@ -119,27 +118,17 @@ public class ConsoleApplication {
     }
 
     /**
-     * Запускает турнир между стратегиями ботов,
-     * отображает его результаты и сохраняет все партии в JSON.
+     * Запускает турнир между стратегиями ботов и отображает его результаты.
+     * Результаты отдельных партий не сохраняются в JSON.
      */
     private void runTournament() {
         long seed = readSeed();
 
         TournamentSimulator simulator = new TournamentSimulator();
-
         TournamentSimulator.TournamentResult result = simulator.simulateTournament(1000, seed);
 
         ConsoleRenderer renderer = new ConsoleRenderer();
         renderer.displayTournamentResult(result, seed);
-
-        TournamentSaveService saveService = new TournamentSaveService();
-
-        try {
-            saveService.save(result, seed, Path.of("saves", "tournament-results.json"));
-            System.out.println("\nРезультаты турнира успешно сохранены!");
-        } catch (IOException exception) {
-            throw new IllegalStateException("Не удалось сохранить результаты турнира", exception);
-        }
     }
 
     /**

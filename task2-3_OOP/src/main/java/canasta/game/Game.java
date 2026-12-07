@@ -7,6 +7,9 @@ import canasta.event.GameEvent;
 import canasta.model.GameRandom;
 import canasta.model.Player;
 import canasta.model.Team;
+import canasta.replay.ActionLog;
+import canasta.replay.GameAction;
+import canasta.replay.ReplaySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +45,7 @@ public class Game {
     private boolean currentRoundResultsApplied;
 
     private final EventLog eventLog;
+    private final ActionLog actionLog;
 
     private int roundNumber;
 
@@ -84,6 +88,20 @@ public class Game {
      * или targetScore не положительный
      */
     public Game(List<Player> players, List<Team> teams, Random random, int targetScore) {
+        this(players, teams, random, targetScore, new ActionLog());
+    }
+
+    /**
+     * Создаёт партию с общим журналом действий.
+     *
+     * @param players четыре игрока в порядке: Север, Восток, Юг, Запад
+     * @param teams две команды
+     * @param random генератор случайных чисел
+     * @param targetScore количество очков, необходимое для победы
+     * @param actionLog общий журнал действий партии
+     * @throws IllegalArgumentException если один из обязательных аргументов некорректен
+     */
+    public Game(List<Player> players, List<Team> teams, Random random, int targetScore, ActionLog actionLog) {
         if (players == null || players.size() != 4) {
             throw new IllegalArgumentException("A game must have exactly four players");
         }
@@ -98,6 +116,10 @@ public class Game {
 
         if (targetScore <= 0) {
             throw new IllegalArgumentException("Target score must be positive");
+        }
+
+        if (actionLog == null) {
+            throw new IllegalArgumentException("Action log cannot be null");
         }
 
         if (players.stream().anyMatch(player -> player == null)) {
@@ -134,6 +156,16 @@ public class Game {
         this.currentRoundResultsApplied = false;
 
         this.eventLog = new EventLog();
+        this.actionLog = actionLog;
+
+        // Фиксируем исходное состояние до раздачи карт, чтобы журнал можно было повторить с начала
+        if (random instanceof GameRandom gameRandom) {
+            List<ReplaySnapshot.PlayerState> initialPlayers = this.players.stream().map(player -> new ReplaySnapshot.PlayerState(player.getId(), player.getName(), player.getHand().stream().map(card -> new ReplaySnapshot.CardState(card.getId(), card.getRank(), card.getSuit(), card.getJokerColor())).toList())).toList();
+            List<ReplaySnapshot.TeamState> initialTeams = this.teams.stream().map(team -> new ReplaySnapshot.TeamState(team.getId(), team.getPlayers().stream().map(Player::getId).toList())).toList();
+
+            this.actionLog.setInitialSnapshotIfAbsent(new ReplaySnapshot(initialPlayers, initialTeams, targetScore, gameRandom.getState()));
+        }
+
         this.roundNumber = 0;
 
         this.currentRoundEventsApplied = false;
@@ -172,7 +204,7 @@ public class Game {
         }
 
         roundNumber++;
-        currentRound = new Round(players, teams, scoreBoard.getScores(), random);
+        currentRound = new Round(players, teams, scoreBoard.getScores(), random, actionLog);
         currentRound.setRoundNumber(roundNumber);
 
         currentRoundResultsApplied = false;
@@ -478,7 +510,30 @@ public class Game {
             int roundNumber,
             List<GameEvent> events
     ) {
-        if (teamScores == null || events == null) {
+        return restore(players, teams, random, targetScore, teamScores, winningTeamId, currentRound, currentRoundResultsApplied, currentRoundEventsApplied, roundNumber, events, new ActionLog());
+    }
+
+    /**
+     * Восстанавливает партию вместе с общим журналом действий.
+     *
+     * @param actionLog журнал действий партии
+     * @return восстановленная партия
+     */
+    public static Game restore(
+            List<Player> players,
+            List<Team> teams,
+            GameRandom random,
+            int targetScore,
+            Map<Integer, Integer> teamScores,
+            Integer winningTeamId,
+            Round currentRound,
+            boolean currentRoundResultsApplied,
+            boolean currentRoundEventsApplied,
+            int roundNumber,
+            List<GameEvent> events,
+            ActionLog actionLog
+    ) {
+        if (teamScores == null || events == null || actionLog == null) {
             throw new IllegalArgumentException("Saved collections cannot be null");
         }
 
@@ -494,7 +549,7 @@ public class Game {
             throw new IllegalArgumentException("Game and round numbers do not match");
         }
 
-        Game game = new Game(players, teams, random, targetScore);
+        Game game = new Game(players, teams, random, targetScore, actionLog);
 
         if (teamScores.size() != teams.size()) {
             throw new IllegalArgumentException("Invalid team scores");
@@ -526,6 +581,33 @@ public class Game {
         }
 
         return game;
+    }
+
+    /**
+     * Добавляет выполненное игровое действие в журнал действий партии.
+     *
+     * @param action действие, которое необходимо записать в журнал
+     */
+    public void recordAction(GameAction action) {
+        actionLog.add(action);
+    }
+
+    /**
+     * Возвращает неизменяемый список всех действий, записанных в журнале партии.
+     *
+     * @return список выполненных игровых действий
+     */
+    public List<GameAction> getActions() {
+        return actionLog.getActions();
+    }
+
+    /**
+     * Возвращает исходное состояние партии, сохранённое для воспроизведения.
+     *
+     * @return исходный снимок или null, если партия создана не с GameRandom
+     */
+    public ReplaySnapshot getReplaySnapshot() {
+        return actionLog.getInitialSnapshot();
     }
 
 }

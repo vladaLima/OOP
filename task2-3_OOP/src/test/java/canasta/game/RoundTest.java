@@ -1,7 +1,7 @@
-
 package canasta.game;
 
 import canasta.model.*;
+import canasta.replay.ActionLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class RoundTest {
     @DisplayName("Конструктор должен отклонять некорректное количество игроков." +
             "Для раунда обязательно нужны ровно 4 игрока.")
     void constructorShouldRejectInvalidPlayersCount() {
-        assertThrows(IllegalArgumentException.class, () -> new Round(players.subList(0, 3), teams, teamScores, new Random(42)));
+        assertThrows(IllegalArgumentException.class, () -> new Round(players.subList(0, 3), teams, teamScores, new Random(42), new ActionLog()));
     }
 
     @Test

@@ -9,6 +9,8 @@ import canasta.model.GameRandom;
 import canasta.model.Meld;
 import canasta.model.Player;
 import canasta.model.Team;
+import canasta.replay.ActionLog;
+import canasta.replay.GameAction;
 import canasta.persistence.dto.CardData;
 import canasta.persistence.dto.DeckData;
 import canasta.persistence.dto.DiscardPileData;
@@ -73,7 +75,9 @@ public class GameSaveMapper {
                 game.isCurrentRoundEventsApplied(),
                 game.getRandomState(),
                 roundData,
-                game.getStoredEvents()
+                game.getStoredEvents(),
+                game.getActions(),
+                game.getReplaySnapshot()
         );
     }
 
@@ -122,7 +126,12 @@ public class GameSaveMapper {
             teams.add(team);
         }
 
-        Round currentRound = data.currentRound() == null ? null : fromRoundData(data.currentRound(), players, teams, playersById, teamsById);
+        ActionLog actionLog = new ActionLog(data.replaySnapshot());
+        for (GameAction action : data.actions()) {
+            actionLog.add(action);
+        }
+
+        Round currentRound = data.currentRound() == null ? null : fromRoundData(data.currentRound(), players, teams, playersById, teamsById, actionLog);
 
         GameRandom random = GameRandom.fromState(data.randomState());
 
@@ -137,7 +146,8 @@ public class GameSaveMapper {
                 data.currentRoundResultsApplied(),
                 data.currentRoundEventsApplied(),
                 data.roundNumber(),
-                data.events()
+                data.events(),
+                actionLog
         );
     }
 
@@ -201,7 +211,7 @@ public class GameSaveMapper {
      * @param teamsById соответствие идентификаторов команд и объектов Team
      * @return восстановленный объект Round
      */
-    private static Round fromRoundData(RoundData data, List<Player> players, List<Team> teams, Map<Integer, Player> playersById, Map<Integer, Team> teamsById) {
+    private static Round fromRoundData(RoundData data, List<Player> players, List<Team> teams, Map<Integer, Player> playersById, Map<Integer, Team> teamsById, ActionLog actionLog) {
         Deck deck = new Deck(toCards(data.deck().cards()));
 
         DiscardPile discardPile = DiscardPile.restore(toCards(data.discardPile().cards()), data.discardPile().frozen());
@@ -236,7 +246,8 @@ public class GameSaveMapper {
                 data.consecutivePasses(),
                 data.currentPlayerIndex(),
                 data.status(),
-                data.events()
+                data.events(),
+                actionLog
         );
     }
 

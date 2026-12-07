@@ -1,7 +1,7 @@
-
 package canasta.game;
 
 import canasta.model.*;
+import canasta.replay.ActionLog;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,7 +39,7 @@ class RoundTestFactory {
 
         Map<Team, Integer> teamScores = Map.of(teamA, 0, teamB, 0);
 
-        Round round = new Round(players, teams, teamScores, new Random(seed));
+        Round round = new Round(players, teams, teamScores, new Random(seed), new ActionLog());
 
         return new RoundBlock(players, teams, teamScores, round);
     }
@@ -385,11 +385,6 @@ class RoundTestFactory {
     /**
      * Хранит объекты, созданные фабрикой для одного теста.
      */
-    record RoundBlock(
-            List<Player> players,
-            List<Team> teams,
-            Map<Team, Integer> teamScores,
-            Round round
-    ) {
+    record RoundBlock(List<Player> players, List<Team> teams, Map<Team, Integer> teamScores, Round round) {
     }
 }

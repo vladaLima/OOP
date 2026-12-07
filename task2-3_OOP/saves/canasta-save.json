@@ -226,8 +226,8 @@
   "targetScore" : 5000,
   "roundNumber" : 1,
   "teamScores" : {
-    "1" : 0,
-    "2" : 0
+    "2" : 0,
+    "1" : 0
   },
   "winningTeamId" : null,
   "currentRoundResultsApplied" : false,
@@ -553,6 +553,14 @@
       "frozen" : true
     },
     "redThrees" : {
+      "2" : [ ],
+      "1" : [ {
+        "id" : 103,
+        "rank" : "THREE",
+        "suit" : "DIAMONDS",
+        "jokerColor" : null
+      } ],
+      "4" : [ ],
       "3" : [ {
         "id" : 48,
         "rank" : "THREE",
@@ -563,17 +571,10 @@
         "rank" : "THREE",
         "suit" : "HEARTS",
         "jokerColor" : null
-      } ],
-      "2" : [ ],
-      "1" : [ {
-        "id" : 103,
-        "rank" : "THREE",
-        "suit" : "DIAMONDS",
-        "jokerColor" : null
-      } ],
-      "4" : [ ]
+      } ]
     },
     "melds" : {
+      "2" : [ ],
       "1" : [ {
         "rank" : "EIGHT",
         "cards" : [ {
@@ -597,16 +598,15 @@
           "suit" : "HEARTS",
           "jokerColor" : null
         } ]
-      } ],
-      "2" : [ ]
+      } ]
     },
     "roundResults" : {
-      "1" : 0,
-      "2" : 0
+      "2" : 0,
+      "1" : 0
     },
     "teamScoresAtStart" : {
-      "1" : 0,
-      "2" : 0
+      "2" : 0,
+      "1" : 0
     },
     "teamsWithInitialMeld" : [ 1 ],
     "events" : [ {
@@ -1161,5 +1161,55 @@
       "description" : "Начался ход игрока"
     } ]
   },
-  "events" : [ ]
+  "events" : [ ],
+  "actions" : [ {
+    "type" : "DRAW_FROM_DECK",
+    "roundNumber" : 1,
+    "playerId" : 1,
+    "cardIds" : [ ],
+    "meldRank" : null,
+    "existingMeldCardIds" : [ ]
+  }, {
+    "type" : "CREATE_MELD",
+    "roundNumber" : 1,
+    "playerId" : 1,
+    "cardIds" : [ 17, 72, 19, 44 ],
+    "meldRank" : "EIGHT",
+    "existingMeldCardIds" : [ ]
+  }, {
+    "type" : "DISCARD_CARD",
+    "roundNumber" : 1,
+    "playerId" : 1,
+    "cardIds" : [ 105 ],
+    "meldRank" : null,
+    "existingMeldCardIds" : [ ]
+  } ],
+  "replaySnapshot" : {
+    "players" : [ {
+      "id" : 1,
+      "name" : "Север",
+      "hand" : [ ]
+    }, {
+      "id" : 2,
+      "name" : "Восток",
+      "hand" : [ ]
+    }, {
+      "id" : 3,
+      "name" : "Юг",
+      "hand" : [ ]
+    }, {
+      "id" : 4,
+      "name" : "Запад",
+      "hand" : [ ]
+    } ],
+    "teams" : [ {
+      "id" : 1,
+      "playerIds" : [ 1, 3 ]
+    }, {
+      "id" : 2,
+      "playerIds" : [ 2, 4 ]
+    } ],
+    "targetScore" : 5000,
+    "randomState" : 25214903905
+  }
 }
