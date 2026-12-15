@@ -1,4 +1,3 @@
-
 package canasta.event;
 
 import canasta.model.Rank;

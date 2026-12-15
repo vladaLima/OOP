@@ -77,24 +77,9 @@
       "suit" : "HEARTS",
       "jokerColor" : null
     }, {
-      "id" : 16,
-      "rank" : "EIGHT",
-      "suit" : "HEARTS",
-      "jokerColor" : null
-    }, {
-      "id" : 107,
-      "rank" : "JOKER",
-      "suit" : null,
-      "jokerColor" : "BLACK"
-    }, {
-      "id" : 18,
-      "rank" : "EIGHT",
-      "suit" : "CLUBS",
-      "jokerColor" : null
-    }, {
-      "id" : 54,
-      "rank" : "FOUR",
-      "suit" : "HEARTS",
+      "id" : 69,
+      "rank" : "SEVEN",
+      "suit" : "SPADES",
       "jokerColor" : null
     } ]
   }, {
@@ -235,9 +220,9 @@
   "randomState" : 45584773511866,
   "currentRound" : {
     "roundNumber" : 1,
-    "turnNumber" : 1,
+    "turnNumber" : 2,
     "consecutivePasses" : 0,
-    "currentPlayerIndex" : 1,
+    "currentPlayerIndex" : 2,
     "status" : "IN_PROGRESS",
     "hasDrawnThisTurn" : false,
     "deck" : {
@@ -531,11 +516,6 @@
         "rank" : "KING",
         "suit" : "HEARTS",
         "jokerColor" : null
-      }, {
-        "id" : 69,
-        "rank" : "SEVEN",
-        "suit" : "SPADES",
-        "jokerColor" : null
       } ]
     },
     "discardPile" : {
@@ -549,11 +529,15 @@
         "rank" : "THREE",
         "suit" : "SPADES",
         "jokerColor" : null
+      }, {
+        "id" : 54,
+        "rank" : "FOUR",
+        "suit" : "HEARTS",
+        "jokerColor" : null
       } ],
       "frozen" : true
     },
     "redThrees" : {
-      "2" : [ ],
       "1" : [ {
         "id" : 103,
         "rank" : "THREE",
@@ -571,10 +555,29 @@
         "rank" : "THREE",
         "suit" : "HEARTS",
         "jokerColor" : null
-      } ]
+      } ],
+      "2" : [ ]
     },
     "melds" : {
-      "2" : [ ],
+      "2" : [ {
+        "rank" : "EIGHT",
+        "cards" : [ {
+          "id" : 16,
+          "rank" : "EIGHT",
+          "suit" : "HEARTS",
+          "jokerColor" : null
+        }, {
+          "id" : 18,
+          "rank" : "EIGHT",
+          "suit" : "CLUBS",
+          "jokerColor" : null
+        }, {
+          "id" : 107,
+          "rank" : "JOKER",
+          "suit" : null,
+          "jokerColor" : "BLACK"
+        } ]
+      } ],
       "1" : [ {
         "rank" : "EIGHT",
         "cards" : [ {
@@ -608,7 +611,7 @@
       "2" : 0,
       "1" : 0
     },
-    "teamsWithInitialMeld" : [ 1 ],
+    "teamsWithInitialMeld" : [ 1, 2 ],
     "events" : [ {
       "type" : "ROUND_STARTED",
       "roundNumber" : 1,
@@ -1159,6 +1162,56 @@
       "rank" : null,
       "points" : null,
       "description" : "Начался ход игрока"
+    }, {
+      "type" : "CARD_DRAWN",
+      "roundNumber" : 1,
+      "turnNumber" : 1,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 69 ],
+      "rank" : "SEVEN",
+      "points" : null,
+      "description" : "Игрок взял карту из прикупа"
+    }, {
+      "type" : "MELD_CREATED",
+      "roundNumber" : 1,
+      "turnNumber" : 1,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 16, 18, 107 ],
+      "rank" : "EIGHT",
+      "points" : null,
+      "description" : "Игрок создал комбинацию"
+    }, {
+      "type" : "CARD_DISCARDED",
+      "roundNumber" : 1,
+      "turnNumber" : 1,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ 54 ],
+      "rank" : "FOUR",
+      "points" : null,
+      "description" : "Игрок сбросил карту"
+    }, {
+      "type" : "TURN_ENDED",
+      "roundNumber" : 1,
+      "turnNumber" : 1,
+      "playerId" : 2,
+      "teamId" : 2,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Ход игрока завершён"
+    }, {
+      "type" : "TURN_STARTED",
+      "roundNumber" : 1,
+      "turnNumber" : 2,
+      "playerId" : 3,
+      "teamId" : 1,
+      "cardIds" : [ ],
+      "rank" : null,
+      "points" : null,
+      "description" : "Начался ход игрока"
     } ]
   },
   "events" : [ ],
@@ -1181,6 +1234,27 @@
     "roundNumber" : 1,
     "playerId" : 1,
     "cardIds" : [ 105 ],
+    "meldRank" : null,
+    "existingMeldCardIds" : [ ]
+  }, {
+    "type" : "DRAW_FROM_DECK",
+    "roundNumber" : 1,
+    "playerId" : 2,
+    "cardIds" : [ ],
+    "meldRank" : null,
+    "existingMeldCardIds" : [ ]
+  }, {
+    "type" : "CREATE_MELD",
+    "roundNumber" : 1,
+    "playerId" : 2,
+    "cardIds" : [ 16, 18, 107 ],
+    "meldRank" : "EIGHT",
+    "existingMeldCardIds" : [ ]
+  }, {
+    "type" : "DISCARD_CARD",
+    "roundNumber" : 1,
+    "playerId" : 2,
+    "cardIds" : [ 54 ],
     "meldRank" : null,
     "existingMeldCardIds" : [ ]
   } ],

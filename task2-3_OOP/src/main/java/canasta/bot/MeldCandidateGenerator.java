@@ -1,4 +1,3 @@
-
 package canasta.bot;
 
 import canasta.model.Card;

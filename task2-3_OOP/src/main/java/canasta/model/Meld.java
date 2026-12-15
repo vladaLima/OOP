@@ -1,4 +1,3 @@
-
 package canasta.model;
 
 import java.util.*;
@@ -8,7 +7,6 @@ import java.util.*;
  * Комбинация может содержать обычные и дикие карты.
  */
 public class Meld {
-
     private final Rank rank;
     private final List<Card> cards;
 

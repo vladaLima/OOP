@@ -1,4 +1,3 @@
-
 package canasta.model;
 
 import java.util.Comparator;

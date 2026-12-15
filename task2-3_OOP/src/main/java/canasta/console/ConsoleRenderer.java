@@ -1,4 +1,3 @@
-
 package canasta.console;
 
 import canasta.event.GameEvent;

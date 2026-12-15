@@ -61,9 +61,7 @@ class RoundTestFactory {
         }
 
         if (northHand.stream().anyMatch(card -> card == null || card.isRedThree())) {
-            throw new IllegalArgumentException(
-                    "North's hand cannot contain null or red threes"
-            );
+            throw new IllegalArgumentException("North's hand cannot contain null or red threes");
         }
 
         if (northHand.stream().distinct().count() != northHand.size()) {

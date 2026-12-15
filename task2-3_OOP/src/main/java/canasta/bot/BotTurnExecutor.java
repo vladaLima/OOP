@@ -1,4 +1,3 @@
-
 package canasta.bot;
 
 import canasta.game.Round;
@@ -75,21 +74,15 @@ public class BotTurnExecutor {
         }
 
         if (canCreateSelectedMelds) {
-            int selectedCardCount = selectedMelds.stream()
-                    .mapToInt(meld -> meld.getCards().size())
-                    .sum();
+            int selectedCardCount = selectedMelds.stream().mapToInt(meld -> meld.getCards().size()).sum();
 
             int cardsRemainingAfterMeld = player.getHandSize() - selectedCardCount;
 
-            boolean teamHasCanastaAfterMeld = round.hasCanasta(team)
-                    || selectedMelds.stream().anyMatch(
-                    meld -> meld.isCleanCanasta() || meld.isDirtyCanasta()
-            );
+            boolean teamHasCanastaAfterMeld = round.hasCanasta(team) || selectedMelds.stream().anyMatch(meld -> meld.isCleanCanasta() || meld.isDirtyCanasta());
 
             // Если после выкладывания останется одна карта или не останется карт,
             // решение о выходе принимает стратегия бота.
-            boolean mayCreateMeld = cardsRemainingAfterMeld > 1
-                    || strategy.shouldGoOut(player, selectedMelds, teamHasCanastaAfterMeld);
+            boolean mayCreateMeld = cardsRemainingAfterMeld > 1 || strategy.shouldGoOut(player, selectedMelds, teamHasCanastaAfterMeld);
 
             if (mayCreateMeld) {
                 round.createMeld(selectedMelds);
@@ -126,48 +119,33 @@ public class BotTurnExecutor {
      * @param team команда текущего игрока
      * @param player текущий игрок
      */
-    private void addCardsToExistingMelds(
-            Round round,
-            BotStrategy strategy,
-            Team team,
-            Player player
-    ) {
+    private void addCardsToExistingMelds(Round round, BotStrategy strategy, Team team, Player player) {
         // Получаем комбинации команды.
         List<Meld> existingMelds = round.getMelds(team);
 
         for (Meld meld : existingMelds) {
             // Получаем карты из руки, подходящие для этой комбинации.
-            List<Card> possibleCards = player.getHand().stream()
-                    .filter(card -> card.isWild() || card.getRank() == meld.getRank())
-                    .toList();
+            List<Card> possibleCards = player.getHand().stream().filter(card -> card.isWild() || card.getRank() == meld.getRank()).toList();
 
             if (possibleCards.isEmpty()) {
                 continue;
             }
 
             // Стратегия выбирает карты, которые хочет добавить.
-            List<Card> selectedCards = Objects.requireNonNull(
-                    strategy.chooseCardsToAdd(player, meld, possibleCards),
-                    "Bot strategy returned null when choosing cards to add"
-            );
+            List<Card> selectedCards = Objects.requireNonNull(strategy.chooseCardsToAdd(player, meld, possibleCards), "Bot strategy returned null when choosing cards to add");
 
             if (selectedCards.isEmpty()) {
                 continue;
             }
 
             if (selectedCards.stream().anyMatch(Objects::isNull)) {
-                throw new IllegalStateException(
-                        "Bot strategy returned a card list containing null"
-                );
+                throw new IllegalStateException("Bot strategy returned a card list containing null");
             }
 
             // Стратегия не должна выбирать карты, которых нет среди доступных,
             // или одну и ту же карту несколько раз.
-            if (selectedCards.stream().distinct().count() != selectedCards.size()
-                    || !possibleCards.containsAll(selectedCards)) {
-                throw new IllegalStateException(
-                        "Bot strategy returned invalid cards to add"
-                );
+            if (selectedCards.stream().distinct().count() != selectedCards.size() || !possibleCards.containsAll(selectedCards)) {
+                throw new IllegalStateException("Bot strategy returned invalid cards to add");
             }
 
             // Собираем максимально возможный допустимый набор,

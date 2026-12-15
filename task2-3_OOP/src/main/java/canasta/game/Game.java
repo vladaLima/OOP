@@ -1,4 +1,3 @@
-
 package canasta.game;
 
 import canasta.event.EventLog;

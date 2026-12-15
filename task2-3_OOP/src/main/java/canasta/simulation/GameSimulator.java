@@ -1,4 +1,3 @@
-
 package canasta.simulation;
 
 import canasta.bot.BotStrategy;

@@ -152,8 +152,7 @@ public class GameReplay {
                 round.takeDiscardPile(action.meldRank(), meld);
             }
 
-            case ADD_CARDS_TO_MELD -> round.addCardsToExistingMeld(
-                    findCards(game, action.cardIds()), findMeld(round, action.existingMeldCardIds()));
+            case ADD_CARDS_TO_MELD -> round.addCardsToExistingMeld(findCards(game, action.cardIds()), findMeld(round, action.existingMeldCardIds()));
 
             case DISCARD_CARD -> {
                 List<Card> cards = findCards(game, action.cardIds());
@@ -213,11 +212,8 @@ public class GameReplay {
 
             round.getDeck().getCards().forEach(card -> cards.put(card.getId(), card));
             round.getDiscardPile().getCards().forEach(card -> cards.put(card.getId(), card));
-            round.getRedThrees().values().forEach(list ->
-                    list.forEach(card -> cards.put(card.getId(), card)));
-            round.getAllMelds().values().forEach(list ->
-                    list.forEach(meld ->
-                            meld.getCards().forEach(card -> cards.put(card.getId(), card))));
+            round.getRedThrees().values().forEach(list -> list.forEach(card -> cards.put(card.getId(), card)));
+            round.getAllMelds().values().forEach(list -> list.forEach(meld -> meld.getCards().forEach(card -> cards.put(card.getId(), card))));
         }
 
         List<Card> result = new ArrayList<>();
